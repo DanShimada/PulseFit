@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v92</title>
+  <title>PulseFit v95</title>
   <style>
     :root {
       --bg: #000000;
@@ -9681,13 +9681,21 @@ ${promptMeals}`);
   const ov=document.createElement('div');ov.id='tmOv';document.body.appendChild(ov);
   const ed=document.createElement('div');ed.id='tmEd';document.body.appendChild(ed);
   const TM_TYPES=[['a','Aquecimento'],['w','Trabalho'],['r','Descanso'],['s','Tiro / Sprint'],['f','Corrida forte'],['m','Corrida moderada'],['t','Trote'],['c','Caminhada'],['ra','Recup. ativa'],['h','Subida / Rampa'],['e','Exercício'],['d','Desaquecimento']];
-  let Q=null,D=null;
+  let Q=null,D=null,tmFluidRaf=0;
+  function tmFluidFrame(){
+    if(!Q||Q.p){tmFluidRaf=0;return;}
+    const step=Q.steps[Q.i],liq=ov.querySelector('.pf-ov-liquid');
+    if(liq&&step&&step[1]>0){const ratio=Math.max(0,Math.min(1,(Q.end-Date.now())/(step[1]*1000)));liq.style.height=(ratio*100).toFixed(3)+'%';}
+    tmFluidRaf=requestAnimationFrame(tmFluidFrame);
+  }
+  function tmFluidStart(){if(!tmFluidRaf&&Q&&!Q.p)tmFluidRaf=requestAnimationFrame(tmFluidFrame)}
+  function tmFluidStop(){if(tmFluidRaf){cancelAnimationFrame(tmFluidRaf);tmFluidRaf=0}}
   function beep(long){if(typeof soundEnabled!=='undefined'&&!soundEnabled)return;try{navigator.vibrate&&navigator.vibrate(long?[200,100,200]:120);const c=window.__tmAC||(window.__tmAC=new(window.AudioContext||window.webkitAudioContext)());c.resume&&c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=long?660:880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(long?.6:.18))}catch(e){}}
-  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();;pfCue(steps[0][2],steps[0][0])}
+  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();tmFluidStart();pfCue(steps[0][2],steps[0][0])}
   function tick(){if(!Q||Q.p)return;if(Date.now()>=Q.end){advance();return}const l=Math.ceil((Q.end-Date.now())/1e3);if(l<=3&&l>0&&l!==Q.left)beep();if(l!==Q.left){Q.left=l;draw()}}
   function advance(){const now=Date.now();while(Q.end<=now){if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.end+=Q.steps[Q.i][1]*1e3}Q.left=Math.ceil((Q.end-now)/1e3);draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function stop(){if(Q){clearInterval(Q.iv);Q=null}ov.style.display='none'}
+  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();tmFluidStart();pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
+  function stop(){tmFluidStop();if(Q){clearInterval(Q.iv);Q=null}ov.style.display='none'}
   function draw(){const c=Q.steps[Q.i],nx=Q.steps[Q.i+1],done=Q.steps.slice(0,Q.i).reduce((a,s)=>a+s[1],0)+(c[1]-Q.left);
     ov.style.display='flex';ov.dataset.k=c[2]||'w';
     let liq=ov.querySelector('.pf-ov-liquid');
@@ -9699,7 +9707,7 @@ ${promptMeals}`);
     body.innerHTML=`<div style="width:100%"><div class=t1>${E(Q.title)} · etapa ${Q.i+1}/${Q.steps.length}</div></div>
     <div class=mid><div class=lb>${E(c[0])}</div><div class=n>${fm(Q.left)}</div>${nx?`<div class=nx>Próximo: ${E(nx[0])} · ${fm(nx[1])}</div>`:'<div class=nx>Última etapa</div>'}${Q.p?'<div class=nx style="font-weight:800">PAUSADO</div>':''}</div>
     <div style="display:flex;flex-direction:column;align-items:center"><div class=t1>Restante ${fm(Q.total-done)}</div><div class=oc><button onclick="tmPause()" aria-label="Pausar">${Q.p?'▶':'⏸'}</button><button onclick="tmNext()" aria-label="Pular">⏭</button><button onclick="tmStop()" aria-label="Parar">✕</button></div></div>`}
-  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;}draw()};
+  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;tmFluidStart();}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;tmFluidStop();}draw()};
   window.tmNext=()=>next();window.tmStop=()=>stop();
   document.addEventListener('visibilitychange',()=>{if(Q&&!Q.p&&document.visibilityState=='visible')tick()});
   window.tmRun=id=>{const t=TM.find(x=>x.id==id),f=flat(t);if(t.pre>0)f.unshift(['Preparar',+t.pre,'p']);start(t.n,f)};
@@ -10571,6 +10579,123 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @keyframes pf-fade { from { opacity: 0 } }
 @keyframes pf-sheet { from { transform: translateY(48px); opacity: 0 } }
 @keyframes pf-rise { from { transform: translateY(14px); opacity: 0 } }
+
+
+    /* ===== v95: Tank Dynamic Smooth — animação aplicada aos três tanques reais ===== */
+    .run-tank-liquid,
+    #tmOv .pf-ov-liquid,
+    .rest-bar .pf-bar-liquid {
+      isolation: isolate;
+    }
+
+    /* Tanque de corrida da aba Ficha */
+    .run-wave-layer {
+      left: -50% !important;
+      right: auto !important;
+      width: 200% !important;
+      will-change: transform;
+      transform: translate3d(0,0,0);
+    }
+    .run-wave-layer.wave-back {
+      animation: pfTankWaveBack 8.4s linear infinite !important;
+      opacity: .42;
+    }
+    .run-wave-layer.wave-front {
+      animation: pfTankWaveFront 5.2s linear infinite !important;
+      opacity: .94;
+    }
+    .run-tank-liquid::after,
+    #tmOv .pf-ov-liquid::after,
+    .rest-bar .pf-bar-liquid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: .32;
+      background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.14) 42%, rgba(255,255,255,.025) 54%, transparent 76%);
+      background-size: 220% 100%;
+      animation: pfFluidSheen 9s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+
+    /* Cronômetro por etapas em tela cheia (#tmOv) */
+    #tmOv .pf-ov-wave-back,
+    #tmOv .pf-ov-wave-front {
+      left: -50% !important;
+      right: auto !important;
+      width: 200% !important;
+      will-change: transform;
+      transform: translate3d(0,0,0);
+    }
+    #tmOv .pf-ov-wave-back {
+      animation: pfTankWaveBack 8.4s linear infinite !important;
+      opacity: .42;
+    }
+    #tmOv .pf-ov-wave-front {
+      animation: pfTankWaveFront 5.2s linear infinite !important;
+      opacity: .94;
+    }
+
+    /* Descanso no topo da Ficha: onda acompanha a superfície do líquido */
+    .rest-bar .pf-bar-wave {
+      left: -50% !important;
+      right: auto !important;
+      width: 200% !important;
+      height: 18px !important;
+      top: -15px !important;
+      bottom: auto !important;
+      animation: pfRestWaveFront 5.8s linear infinite !important;
+      will-change: transform;
+      transform: translate3d(0,0,0);
+    }
+    .rest-bar .pf-bar-liquid::before {
+      content: "";
+      position: absolute;
+      left: -50%;
+      top: -11px;
+      width: 200%;
+      height: 16px;
+      pointer-events: none;
+      opacity: .38;
+      background-color: color-mix(in srgb, var(--rest-accent, var(--accent)) 72%, white);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='17' viewBox='0 0 240 17'%3E%3Cpath d='M0,10 C40,0 80,0 120,10 C160,20 200,20 240,10 L240,17 L0,17 Z' fill='%23000'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='17' viewBox='0 0 240 17'%3E%3Cpath d='M0,10 C40,0 80,0 120,10 C160,20 200,20 240,10 L240,17 L0,17 Z' fill='%23000'/%3E%3C/svg%3E");
+      -webkit-mask-repeat: repeat-x;
+      mask-repeat: repeat-x;
+      -webkit-mask-size: 240px 17px;
+      mask-size: 240px 17px;
+      animation: pfRestWaveBack 8.6s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes pfTankWaveFront {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(-240px,1px,0); }
+    }
+    @keyframes pfTankWaveBack {
+      from { transform: translate3d(-240px,0,0); }
+      to { transform: translate3d(0,-1px,0); }
+    }
+    @keyframes pfRestWaveFront {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(-240px,0,0); }
+    }
+    @keyframes pfRestWaveBack {
+      from { transform: translate3d(-240px,0,0); }
+      to { transform: translate3d(0,0,0); }
+    }
+    @keyframes pfFluidSheen {
+      0%,100% { background-position: 120% 0; opacity: .22; }
+      50% { background-position: -20% 0; opacity: .48; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .run-wave-layer, #tmOv .pf-ov-wave-back, #tmOv .pf-ov-wave-front,
+      .rest-bar .pf-bar-wave, .rest-bar .pf-bar-liquid::before,
+      .run-tank-liquid::after, #tmOv .pf-ov-liquid::after,
+      .rest-bar .pf-bar-liquid::after { animation: none !important; }
+    }
+
 </style>
 <script id="pf-motion-js">
 (function(){
