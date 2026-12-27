@@ -1,2 +1,0 @@
-# PulseFit
-Gym App
