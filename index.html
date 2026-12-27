@@ -5204,9 +5204,10 @@ textarea { min-height: 92px; line-height: 1.45; }
         const remaining = Math.max(0, runState.stepEndTime - now);
         const ratio = Math.max(0, Math.min(1, remaining / duration));
         const liquid = document.getElementById('runTankLiquid');
-        if (liquid) { liquid.style.transition = 'none'; liquid.style.height = `${(ratio * 100).toFixed(3)}%`; }
-        const circular = document.getElementById('runCircularProgress');
-        if (circular) circular.style.strokeDashoffset = String(PF_RUN_CIRC * (1 - ratio));
+        if (liquid) {
+          liquid.style.transition = 'none';
+          liquid.style.height = `${(ratio * 100).toFixed(3)}%`;
+        }
       }
 
       if (keepAnimating) pfTimerVisualRaf = requestAnimationFrame(pfTimerVisualFrame);
@@ -5820,22 +5821,14 @@ textarea { min-height: 92px; line-height: 1.45; }
         playTone(980, 110, 0, 'sawtooth');
         playTone(980, 110, 140, 'sawtooth');
         playTone(1320, 220, 280, 'sawtooth');
-        if (navigator.vibrate) pfHaptic('phase');
+        if (navigator.vibrate) navigator.vibrate([150, 80, 250]);
       } else if (type === 'rest' || type === 'cooldown') {
         playTone(520, 180, 0, 'sine');
         playTone(390, 260, 200, 'sine');
-        if (navigator.vibrate) pfHaptic('phase');
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       } else {
         playTone(740, 180, 0, 'triangle');
       }
-    }
-
-    function pfHaptic(pattern = 'phase') {
-      if (!('vibrate' in navigator)) return;
-      try {
-        const patterns = { start: [35, 35, 65], phase: [55, 35, 55], finish: [120, 70, 120, 70, 220], tap: 18 };
-        navigator.vibrate(patterns[pattern] || patterns.tap);
-      } catch (e) {}
     }
 
     function cueRunFinish() {
@@ -6007,7 +6000,6 @@ textarea { min-height: 92px; line-height: 1.45; }
       if (split && split.type === 'run') renderRunSplitView(split);
     };
 
-    const PF_RUN_CIRC = 2 * Math.PI * 106;
     function renderRunSplitView(split) {
       ensureRunStateForSplit(split);
       const rc = split.runConfig || { steps: [], distanceKm: null, notes: '' };
@@ -6068,7 +6060,7 @@ textarea { min-height: 92px; line-height: 1.45; }
 
         const ratio = cur.duration > 0 ? runState.remainingSec / cur.duration : 0;
         const clampedRatio = Math.max(0, Math.min(1, ratio));
-        dashOffset = PF_RUN_CIRC * (1 - clampedRatio);
+        dashOffset = BIG_CIRC * (1 - clampedRatio);
         fillPct = (clampedRatio * 100).toFixed(2);
 
         const elapsed = elapsedBefore + (cur.duration - runState.remainingSec);
@@ -6111,13 +6103,12 @@ textarea { min-height: 92px; line-height: 1.45; }
         if (badgeEl) badgeEl.style.color = phaseColor;
 
         const liq = document.getElementById('runTankLiquid');
-        if (liq) { liq.style.height = `${fillPct}%`; liq.style.setProperty('--liq-color', phaseColor); }
-        const circular = document.getElementById('runCircularProgress');
-        if (circular) { circular.style.strokeDashoffset = String(dashOffset); circular.style.stroke = phaseColor; circular.style.filter = `drop-shadow(0 0 8px ${phaseColor})`; }
+        if (liq) {
+          liq.style.height = `${fillPct}%`;
+          liq.style.setProperty('--liq-color', phaseColor);
+        }
         setTxt('runPhaseLabel', phaseLabel);
         setTxt('runTimerDigits', digitsStr);
-        const digitEl = document.getElementById('runTimerDigits');
-        if (digitEl && runState.isRunning) { digitEl.classList.remove('pf-digit-tick'); void digitEl.offsetWidth; digitEl.classList.add('pf-digit-tick'); }
         setTxt('runNextPhase', nextStr);
         setTxt('runElapsedVal', elapsedStr);
         setTxt('runRemVal', remStr);
@@ -6128,9 +6119,6 @@ textarea { min-height: 92px; line-height: 1.45; }
           startBtn.style.background = phaseColor;
           if (startBtn.textContent !== startBtnText) startBtn.textContent = startBtnText;
         }
-
-        const ringStage = document.querySelector('#runningSplitContainer .pf-circular-stage');
-        if (ringStage) ringStage.classList.toggle('is-running', Boolean(runState.isRunning));
 
         const drawer = document.getElementById('runDrawer');
         if (drawer) drawer.classList.toggle('open', Boolean(runState.drawerOpen));
@@ -6173,17 +6161,12 @@ textarea { min-height: 92px; line-height: 1.45; }
           ${rc.notes ? `<button type="button" class="ex-note clickable-run-note" onclick="openRunNotes()" style="width:100%;text-align:left;border:1px solid var(--border);border-left:3px solid var(--accent);"><span class="rn-text">📝 ${esc(rc.notes.replace(/\s+/g,' '))}</span><span class="rn-open">Ver ›</span></button>` : ''}
 
           <div class="run-tank-wrapper" id="runTankWrapper">
-            <div class="run-tank-glass pf-circular-stage ${runState.isRunning ? 'is-running' : ''}">
-              <div class="run-tank-liquid" id="runTankLiquid" aria-hidden="true" style="height:${fillPct}%;--liq-color:${phaseColor};">
+            <div class="run-tank-glass">
+              <div class="run-tank-liquid" id="runTankLiquid" style="height:${fillPct}%;--liq-color:${phaseColor};">
                 <div class="run-wave-layer wave-back" aria-hidden="true"></div>
                 <div class="run-wave-layer wave-front" aria-hidden="true"></div>
               </div>
-              <svg class="pf-run-ring" viewBox="0 0 240 240" aria-hidden="true">
-                <circle class="pf-run-ring-track" cx="120" cy="120" r="106"></circle>
-                <circle class="pf-run-ring-progress" id="runCircularProgress" cx="120" cy="120" r="106" style="stroke:${phaseColor};stroke-dashoffset:${dashOffset};"></circle>
-                <circle class="pf-run-ring-glow" cx="120" cy="120" r="106" style="stroke:${phaseColor};"></circle>
-              </svg>
-              <div class="run-tank-ticks" aria-hidden="true">
+              <div class="run-tank-ticks">
                 <span></span><span></span><span></span>
               </div>
               <div class="run-tank-overlay">
@@ -10588,35 +10571,6 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @keyframes pf-fade { from { opacity: 0 } }
 @keyframes pf-sheet { from { transform: translateY(48px); opacity: 0 } }
 @keyframes pf-rise { from { transform: translateY(14px); opacity: 0 } }
-
-    /* v93 — Circular Dynamic Timer: visual layer only; timer logic remains timestamp-based. */
-    .pf-circular-stage {
-      width: min(76vw, 300px) !important; height: min(76vw, 300px) !important;
-      max-width: 300px !important; aspect-ratio: 1 / 1; border-radius: 50% !important;
-      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--run-color) 16%, var(--surface-2)), var(--surface-1) 68%) !important;
-      border: 1px solid color-mix(in srgb, var(--run-color) 42%, var(--border)) !important;
-      box-shadow: 0 0 0 7px color-mix(in srgb, var(--run-color) 7%, transparent),
-                  0 0 34px color-mix(in srgb, var(--run-color) 22%, transparent), inset 0 0 30px rgba(0,0,0,.24) !important;
-      overflow: visible !important;
-    }
-    .pf-circular-stage #runTankLiquid { display:none !important; }
-    .pf-circular-stage .run-tank-ticks { display:none !important; }
-    .pf-run-ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); pointer-events:none; }
-    .pf-run-ring circle { fill:none; }
-    .pf-run-ring-track { stroke:color-mix(in srgb, var(--text-muted) 22%, transparent); stroke-width:9; }
-    .pf-run-ring-progress { stroke-width:9; stroke-linecap:round; stroke-dasharray:666.0; transition:stroke .28s ease; will-change:stroke-dashoffset; }
-    .pf-run-ring-glow { stroke-width:2; opacity:.28; stroke-dasharray:666.0; stroke-dashoffset:0; filter:blur(5px); }
-    .pf-circular-stage .run-tank-overlay { z-index:3; width:78%; gap:8px; text-shadow:0 2px 18px rgba(0,0,0,.55); }
-    .pf-circular-stage .run-timer-digits { font-size:clamp(2.8rem, 11vw, 4rem) !important; font-weight:900; letter-spacing:-1.8px; font-variant-numeric:tabular-nums; }
-    .pf-circular-stage .run-phase-label { font-weight:900; letter-spacing:2px; font-size:.75rem; }
-    .pf-circular-stage .run-next-phase { font-size:.72rem; opacity:.82; }
-    .pf-circular-stage.is-running { animation:pfRingBreath 2.8s ease-in-out infinite; }
-    .pf-circular-stage.phase-change { animation:pfPhasePop .42s cubic-bezier(.2,.9,.2,1); }
-    @keyframes pfRingBreath { 0%,100% { box-shadow:0 0 0 7px color-mix(in srgb,var(--run-color) 7%,transparent),0 0 28px color-mix(in srgb,var(--run-color) 18%,transparent),inset 0 0 30px rgba(0,0,0,.24); } 50% { box-shadow:0 0 0 10px color-mix(in srgb,var(--run-color) 10%,transparent),0 0 48px color-mix(in srgb,var(--run-color) 32%,transparent),inset 0 0 34px rgba(0,0,0,.2); } }
-    @keyframes pfPhasePop { 0% { transform:scale(.965); } 65% { transform:scale(1.035); } 100% { transform:scale(1); } }
-    .run-timer-digits.pf-digit-tick { animation:pfDigitTick .22s ease-out; }
-    @keyframes pfDigitTick { 0% { transform:translateY(5px) scale(.97); opacity:.65; } 100% { transform:translateY(0) scale(1); opacity:1; } }
-    @media (prefers-reduced-motion:reduce) { .pf-circular-stage.is-running,.pf-circular-stage.phase-change,.run-timer-digits.pf-digit-tick { animation:none !important; } .pf-run-ring-progress { transition:none !important; } }
 </style>
 <script id="pf-motion-js">
 (function(){
