@@ -1,3 +1,3 @@
 PulseFit-PWA-v11.zip
-Baseado em PulseFit-PWA-v96.zip com redesign Editorial Soft-OLED Minimal.
-Para instalar/testar localmente: sirva os arquivos via HTTP/HTTPS (ex.: python3 -m http.server).
+Avaliação completa e aplicação do design Editorial Soft-OLED Minimal em todas as telas,
+preservando todas as animações (ondas, transições, estados e modais) e dados locais.

@@ -13,27 +13,27 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v11 — Editorial Soft-OLED Minimal</title>
+  <title>PulseFit v11</title>
   <style>
-        :root {
-      --bg: #050807;
-      --header-bg: rgba(5, 8, 7, 0.94);
-      --nav-bg: rgba(5, 8, 7, 0.97);
-      --surface: #0D1412;
-      --surface-2: #14201C;
-      --table-bg: rgba(16, 28, 24, 0.72);
-      --note-bg: rgba(20, 34, 29, 0.82);
-      --toast-bg: rgba(10, 18, 15, 0.98);
-      --border: #20362F;
-      --text: #F2F7F5;
-      --text-muted: #93A8A0;
-      --accent: #10B981;
+    :root {
+      --bg: #000000;
+      --header-bg: rgba(0, 0, 0, 0.94);
+      --nav-bg: rgba(0, 0, 0, 0.97);
+      --surface: #09090B;
+      --surface-2: #141418;
+      --table-bg: rgba(15, 23, 42, 0.55);
+      --note-bg: rgba(30, 41, 59, 0.65);
+      --toast-bg: rgba(17, 24, 39, 0.97);
+      --border: #283548;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
       --green: #10B981;
       --amber: #F59E0B;
-      --rose: #34D399;
+      --rose: #3B82F6;
       --purple: #A855F7;
-      --cyan: #2DD4BF;
-      --today-ring: #34D399;
+      --cyan: #06B6D4;
+      --today-ring: #F8FAFC;
       --run-color: var(--accent);
     }
 
@@ -3759,68 +3759,133 @@ textarea { min-height: 92px; line-height: 1.45; }
 
 <style id="pulsefit-v11-editorial-soft-oled">
 /* ============================================================
-   PulseFit-v11 — Editorial Soft-OLED Minimal Redesign Layer
+   PulseFit-v11 — Editorial Soft-OLED Minimal (Full App Coverage)
+   Preserva TODAS as animações (ondas, transições, pop, pulse).
    ============================================================ */
-:root {
-  --pf-emerald-glow: 0 0 0 1px rgba(16, 185, 129, 0.24), 0 8px 28px rgba(16, 185, 129, 0.12);
-  --pf-card-border: 1px solid rgba(148, 163, 184, 0.14);
-}
-
+html:not(.light-mode),
 html:not(.light-mode) body {
-  background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.08), transparent 48%), var(--bg);
+  --bg: #070C0B !important;
+  --header-bg: rgba(7, 12, 11, 0.96) !important;
+  --nav-bg: rgba(10, 17, 15, 0.98) !important;
+  --surface: #0E1715 !important;
+  --surface-2: #15221E !important;
+  --table-bg: rgba(17, 29, 25, 0.88) !important;
+  --note-bg: rgba(21, 35, 30, 0.92) !important;
+  --toast-bg: rgba(10, 18, 16, 0.98) !important;
+  --border: #203830 !important;
+  --text: #F2F7F5 !important;
+  --text-muted: #93A8A0 !important;
+  --accent: #10B981 !important;
+  --green: #10B981 !important;
+  --amber: #F59E0B !important;
+  --rose: #34D399 !important;
+  --cyan: #2DD4BF !important;
+  background: #070C0B !important;
+  color: #F2F7F5 !important;
 }
 
-html:not(.light-mode) .rest-bar {
-  background: linear-gradient(180deg, rgba(16, 36, 30, 0.92), rgba(10, 20, 17, 0.96)) !important;
-  border: 1px solid rgba(16, 185, 129, 0.32) !important;
-  border-radius: 20px !important;
-  box-shadow: var(--pf-emerald-glow) !important;
-  backdrop-filter: blur(14px);
+html:not(.light-mode) header {
+  background: #070C0B !important;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.14) !important;
 }
 
-html:not(.light-mode) .card,
-html:not(.light-mode) .exercise-stage,
-html:not(.light-mode) .workout-card,
-html:not(.light-mode) .meal-card,
-html:not(.light-mode) .timer-card,
-html:not(.light-mode) .calendar-card,
-html:not(.light-mode) .kpi-card,
-html:not(.light-mode) .macro-card {
-  background: var(--surface) !important;
-  border: var(--pf-card-border) !important;
-  border-radius: 18px !important;
+html:not(.light-mode) .icon-btn,
+html:not(.light-mode) .icon-sq,
+html:not(.light-mode) .mini-btn,
+html:not(.light-mode) .meal-icon-btn {
+  background: #111D1A !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: #E2ECE8 !important;
 }
 
-html:not(.light-mode) .chip.active,
-html:not(.light-mode) .tab-btn.active,
-html:not(.light-mode) .btn-primary,
-html:not(.light-mode) button.primary {
+html:not(.light-mode) .meal-icon-btn.meal-add-btn,
+html:not(.light-mode) .btn-accent,
+html:not(.light-mode) .finish-workout-btn,
+html:not(.light-mode) .split-chip.active,
+html:not(.light-mode) .sub-tab-btn.active,
+html:not(.light-mode) .tm-add,
+html:not(.light-mode) .tm-play {
   background: #10B981 !important;
   color: #04130E !important;
-  border-color: rgba(52, 211, 153, 0.45) !important;
-  font-weight: 700;
+  border-color: #34D399 !important;
+  font-weight: 800 !important;
 }
 
-html:not(.light-mode) .sets-table-header {
-  font-size: 0.68rem !important;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  padding-bottom: 6px;
-  margin-bottom: 4px;
+/* Rest Bar */
+html:not(.light-mode) .rest-bar {
+  background: linear-gradient(180deg, rgba(16, 40, 33, 0.95), rgba(9, 21, 17, 0.98)) !important;
+  border: 1px solid rgba(16, 185, 129, 0.36) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 10px 28px rgba(16, 185, 129, 0.14) !important;
+  margin: 6px 12px 2px !important;
+}
+html:not(.light-mode) .rest-bar .rest-digits { color: #34D399 !important; text-shadow: none !important; }
+html:not(.light-mode) .rest-bar .mini-btn.primary { background: #10B981 !important; color: #04130E !important; }
+
+/* Cards & Containers across ALL tabs */
+html:not(.light-mode) .ex-card,
+html:not(.light-mode) .workout-summary-card,
+html:not(.light-mode) .pf-preview,
+html:not(.light-mode) .pf-mannequin-card,
+html:not(.light-mode) .meal-card,
+html:not(.light-mode) .program-card,
+html:not(.light-mode) .calendar-card,
+html:not(.light-mode) .macro-totalizer-card,
+html:not(.light-mode) .tm-card,
+html:not(.light-mode) .tm-quick,
+html:not(.light-mode) .weight-chart-box,
+html:not(.light-mode) .big-timer-card {
+  background: #0E1715 !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
 
-html:not(.light-mode) .set-log-row {
-  background: rgba(20, 32, 28, 0.55) !important;
-  border: 1px solid rgba(148, 163, 184, 0.09) !important;
-  border-radius: 12px !important;
-}
+/* Ficha & Exercise Sets */
+html:not(.light-mode) .ex-muscle { color: #34D399 !important; }
+html:not(.light-mode) .sets-table { background: #12201C !important; border: 1px solid rgba(148, 163, 184, 0.12) !important; border-radius: 16px !important; }
+html:not(.light-mode) .sets-table-header { border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important; color: #93A8A0 !important; font-size: 0.68rem !important; letter-spacing: 0.08em !important; }
+html:not(.light-mode) .exercise-stage .sets-rows .set-log-row { background: #0C1513 !important; border: 1px solid rgba(148, 163, 184, 0.11) !important; border-radius: 12px !important; }
+html:not(.light-mode) .exercise-stage .sets-rows .inline-stepper { background: #13221E !important; border-color: rgba(148, 163, 184, 0.14) !important; border-radius: 10px !important; }
+html:not(.light-mode) .exercise-stage .sets-rows .row-check-btn { border-color: rgba(52, 211, 153, 0.45) !important; color: #34D399 !important; background: rgba(16, 185, 129, 0.08) !important; }
+html:not(.light-mode) .exercise-stage .sets-rows .row-check-btn.checked { background: #10B981 !important; color: #04130E !important; border-color: #10B981 !important; }
 
-html:not(.light-mode) nav .nav-btn.active {
-  color: #34D399 !important;
-  background: rgba(16, 185, 129, 0.1) !important;
-}
+/* Diet inner elements */
+html:not(.light-mode) .sub-tabs-row { background: #0E1715 !important; border-color: rgba(148, 163, 184, 0.14) !important; }
+html:not(.light-mode) .macro-box { background: #12201C !important; border-color: rgba(148, 163, 184, 0.13) !important; border-radius: 14px !important; }
+html:not(.light-mode) .food-item-row { background: #0C1513 !important; border-color: rgba(148, 163, 184, 0.12) !important; border-radius: 13px !important; }
+html:not(.light-mode) .food-qty-badge { background: #152420 !important; border-color: rgba(52, 211, 153, 0.22) !important; color: #34D399 !important; }
+html:not(.light-mode) .meal-macro-chip { background: #152420 !important; }
+
+/* Splits / Programs inner elements */
+html:not(.light-mode) .split-item-box { background: #12201C !important; border-color: rgba(148, 163, 184, 0.13) !important; border-radius: 14px !important; }
+html:not(.light-mode) .pf-colorsw { background: #0E1715 !important; border-color: rgba(148, 163, 184, 0.14) !important; border-radius: 16px !important; }
+html:not(.light-mode) .pf-colorsw input:checked + i { background: #10B981 !important; }
+
+/* Timer inner elements */
+html:not(.light-mode) .tm-h h2 { color: #F2F7F5 !important; }
+html:not(.light-mode) .tm-quick button { background: #12201C !important; border-color: rgba(52, 211, 153, 0.24) !important; color: #E2ECE8 !important; border-radius: 12px !important; }
+html:not(.light-mode) .tm-ib { background: #12201C !important; border-color: rgba(148, 163, 184, 0.16) !important; color: #E2ECE8 !important; }
+
+/* Calendar inner elements */
+html:not(.light-mode) .cal-stat-box { background: #0E1715 !important; border-color: rgba(148, 163, 184, 0.14) !important; border-radius: 16px !important; }
+html:not(.light-mode) .cal-cell { background: #12201C !important; border-color: rgba(148, 163, 184, 0.13) !important; border-radius: 12px !important; }
+html:not(.light-mode) .cal-cell.today-cell { box-shadow: 0 0 0 2px #34D399 !important; }
+html:not(.light-mode) .cal-legend .legend-item { background: #12201C !important; border: 1px solid rgba(148, 163, 184, 0.12) !important; }
+
+/* Modals & Inputs */
+html:not(.light-mode) .modal-sheet { background: #0E1715 !important; border-color: rgba(52, 211, 153, 0.22) !important; }
+html:not(.light-mode) .field input,
+html:not(.light-mode) .field select,
+html:not(.light-mode) .field textarea,
+html:not(.light-mode) .quick-import-textarea { background: #12201C !important; border-color: rgba(148, 163, 184, 0.18) !important; color: #F2F7F5 !important; }
+
+/* Dock & Bottom Nav */
+html:not(.light-mode) .fixed-ex-dock,
+html:not(.light-mode) nav { background: #0B1311 !important; border-color: rgba(52, 211, 153, 0.18) !important; }
+html:not(.light-mode) nav .nav-btn.active { color: #34D399 !important; background: rgba(16, 185, 129, 0.12) !important; }
+html:not(.light-mode) nav .nav-btn.active::before,
+html:not(.light-mode) nav .nav-btn.active::after { background: #34D399 !important; }
 </style>
 
 </head>
