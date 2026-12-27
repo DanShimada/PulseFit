@@ -41,3 +41,11 @@ IMPORTANTE — PRIVACIDADE E LIMITAÇÕES
 
 ATUALIZAÇÕES
 Para atualizar o PulseFit, substitua os arquivos do repositório pelos novos arquivos da versão. O service worker tem nome de cache versionado e substitui o cache antigo quando a nova versão é ativada.
+
+
+ATUALIZACAO v83
+- O GPS foi integrado diretamente à ficha de divisões do tipo Corrida.
+- A antiga aba Percursos foi removida da navegação.
+- O mapa registra segmentos coloridos conforme corrida, tiro, caminhada e pausa/descanso.
+- O botão de excluir treino voltou e também permite excluir o último treino cadastrado.
+- Para atualizar: envie/substitua os arquivos do pacote no mesmo repositório GitHub Pages e aguarde a publicação.
