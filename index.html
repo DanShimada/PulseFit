@@ -11,9 +11,9 @@
   <meta name="application-name" content="PulseFit" />
   <meta name="apple-mobile-web-app-title" content="PulseFit" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>PulseFit v89 — Corrida com mapa em tela cheia</title>
+  <link rel="apple-touch-icon" href="./pf-apple-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
+  <title>PulseFit v90 — Corrida com mapa em tela cheia</title>
   <style>
     :root {
       --bg: #000000;
@@ -4352,6 +4352,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     <template id="routePanelTemplate">
       <div class="route-compact-head">
         <strong>Mapa ao vivo</strong>
+        <button type="button" id="pfWakePill" class="pf-wake-pill">☾ Manter tela</button>
         <div class="route-gps-pill" id="routeGpsStatus"><span class="route-status-dot"></span> GPS desligado</div>
       </div>
       <div class="route-map-shell">
@@ -5420,8 +5421,6 @@ textarea { min-height: 92px; line-height: 1.45; }
     let soundEnabled = (() => { try { return localStorage.getItem('pulsefit_sound_v1') !== '0'; } catch (e) { return true; } })();
     let audioCtx = null;
     let wakeLock = null;
-    let wakeFallbackActive = false;
-    let wakeFallbackTimer = null;
 
     let toastTimeout = null;
 
@@ -6159,6 +6158,7 @@ textarea { min-height: 92px; line-height: 1.45; }
           clearScheduledAlarms('run');
           stopAudioKeepAlive();
           cueRunFinish();
+          releaseWakeLock();
           notifyTimerFinishedBackground('🏃 Corrida Concluída — PulseFit', `Treino "${split.name}" finalizado!`);
           if (visible) renderRunSplitView(split);
         }
@@ -6926,6 +6926,7 @@ textarea { min-height: 92px; line-height: 1.45; }
 
     window.finishCurrentWorkout = function() {
       if (window.pfRouteFinish) window.pfRouteFinish();
+      releaseWakeLock();
       const prog = getActiveProgram();
       const split = getActiveSplit();
       if (!prog || !split) return;
@@ -8613,76 +8614,69 @@ ${promptMeals}`);
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // WakeLock + Android Fallback
-    function isScreenLocked() {
-      return Boolean(wakeLock || wakeFallbackActive);
+    // Tela sempre ligada (Screen Wake Lock)
+    let wakeWanted = false;
+    let wakePending = null;
+
+    function pfWakeRender() {
+      const b = document.getElementById('pfWakePill');
+      if (!b) return;
+      const on = Boolean(wakeLock && !wakeLock.released);
+      b.textContent = on ? '☀️ Tela ligada' : (wakeWanted ? '⚠️ Tela pode apagar' : '☾ Manter tela');
+      b.className = 'pf-wake-pill' + (on ? ' on' : (wakeWanted ? ' warn' : ''));
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    function startWakeFallback() {
-      if (wakeFallbackActive) return true;
-      try {
-        // Keep audio context active as an unobtrusive keep-alive without triggering media playback UI
-        ensureAudioCtx();
-        startAudioKeepAlive();
-        wakeFallbackTimer = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-        }, 12000);
-        wakeFallbackActive = true;
-        
+    function acquireWakeLock() {
+      if (wakeLock && !wakeLock.released) return Promise.resolve(true);
+      if (wakePending) return wakePending;
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return Promise.resolve(false);
+      wakePending = navigator.wakeLock.request('screen').then(async lock => {
+        if (!wakeWanted) { await lock.release().catch(() => {}); return false; }
+        wakeLock = lock;
+        lock.addEventListener('release', () => {
+          if (wakeLock === lock) wakeLock = null;
+          pfWakeRender();
+          // liberado pelo sistema com o app ainda visível: tenta uma vez de novo
+          if (wakeWanted && document.visibilityState === 'visible') setTimeout(() => { if (wakeWanted) acquireWakeLock(); }, 1500);
+        });
         return true;
-      } catch (e) {
-        return false;
-      }
+      }).catch(() => false).finally(() => { wakePending = null; pfWakeRender(); });
+      return wakePending;
     }
 
     async function requestWakeLock(silent = false) {
-      if (isScreenLocked()) {
-        if (!silent) showToast('A tela já está configurada para permanecer sempre ativa.', 'success');
-        return;
-      }
-      if ('wakeLock' in navigator) {
-        try {
-          wakeLock = await navigator.wakeLock.request('screen');
-          
-          if (!silent) showToast('Tela sempre ativa ativada.', 'success', 2200);
-          wakeLock.addEventListener('release', () => {
-            wakeLock = null;
-          });
-          return;
-        } catch (e) {}
-      }
-      if (startWakeFallback()) {
-        if (!silent) showToast('Tela sempre ativa ativada.', 'success', 2200);
-      } else if (!silent) {
-        showToast('Não foi possível manter a tela ativa neste navegador.', 'error');
+      wakeWanted = true;
+      const ok = await acquireWakeLock();
+      pfWakeRender();
+      if (ok) { if (!silent) showToast('Tela sempre ligada ativada.', 'success', 2200); }
+      else if (wakeWanted && document.visibilityState === 'visible') {
+        showToast('O celular não permitiu manter a tela ligada. Verifique a economia de bateria.', 'warning', 4500);
       }
     }
 
     async function releaseWakeLock() {
-      if (wakeLock) {
-        try { await wakeLock.release(); } catch (e) {}
-        wakeLock = null;
-      }
-      wakeFallbackActive = false;
-      clearInterval(wakeFallbackTimer);
-      wakeFallbackTimer = null;
-      stopAudioKeepAlive();
-      
+      wakeWanted = false;
+      const lock = wakeLock;
+      wakeLock = null;
+      if (lock) await lock.release().catch(() => {});
+      pfWakeRender();
     }
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('#pfWakePill')) {
+        if (wakeLock && !wakeLock.released) releaseWakeLock(); else requestWakeLock(false);
+      } else if (wakeWanted && !wakeLock) {
+        acquireWakeLock();
+      }
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         syncRestTimerTick();
         syncFreeTimerTick();
         syncRunTimerTick();
-        if (isScreenLocked() && !wakeLock && 'wakeLock' in navigator) {
-          navigator.wakeLock.request('screen').then(wl => {
-            wakeLock = wl;
-            wakeLock.addEventListener('release', () => { wakeLock = null; });
-          }).catch(() => {});
-        }
+        if (wakeWanted) acquireWakeLock();
       }
     });
 
@@ -10787,6 +10781,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @media (max-height:720px){.exercise-stage .sets-rows[data-n="6"]{gap:1px}}
 @media (max-width:359px){.exercise-stage .sets-rows .step-mini-btn{width:20px;min-width:20px}.sets-table-header,.exercise-stage .sets-rows .set-log-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 32px 30px;column-gap:3px}}
 </style>
+<style id="pf-v90">.pf-wake-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;padding:6px 10px;font-size:.68rem;font-weight:800;border:1px solid rgba(255,255,255,.18);background:rgba(15,20,28,.88);color:#fff;cursor:pointer}.pf-wake-pill.on{background:#facc15;color:#111;border-color:#facc15}.pf-wake-pill.warn{background:#b91c1c;border-color:#ef4444}</style>
 <style id="pf-motion">
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.22,1,.36,1); }
@@ -10940,6 +10935,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     if(routePanelElement.parentElement!==mount){
       mount.replaceChildren(routePanelElement);
       routePanelElement.style.display='flex';
+      setTimeout(()=>window.pfWakeRender&&window.pfWakeRender(),0);
       requestAnimationFrame(()=>{ if(state.map) state.map.invalidateSize(); else ensureMap().catch(e=>hint(e.message,false)); });
     }
     return true;

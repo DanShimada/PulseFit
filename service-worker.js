@@ -1,13 +1,13 @@
 /* PulseFit PWA — app shell cache. Map tiles and third-party API responses are intentionally not cached. */
 'use strict';
-const CACHE_NAME = 'pulsefit-shell-v89';
+const CACHE_NAME = 'pulsefit-shell-v90';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './pf-icon-192.png',
+  './pf-icon-512.png',
+  './pf-icon-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -52,7 +52,7 @@ self.addEventListener('fetch', event => {
     if (cached) return cached;
     try {
       const response = await fetch(request);
-      if (response && response.ok && url.pathname.includes('/icons/')) {
+      if (response && response.ok && url.pathname.includes('/pf-icon')) {
         const cache = await caches.open(CACHE_NAME);
         cache.put(request, response.clone()).catch(() => {});
       }

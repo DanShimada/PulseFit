@@ -1,23 +1,16 @@
-PULSEFIT PWA v89 — CORREÇÕES DE INTERAÇÃO
+PULSEFIT PWA v90 — TELA LIGADA E NOVO ÍCONE
 
-1) Envie TODO o conteúdo desta pasta para a raiz do repositório GitHub Pages, substituindo os arquivos existentes.
-2) Confirme que index.html está na raiz, ao lado de manifest.webmanifest e service-worker.js.
-3) Faça Commit changes e aguarde o GitHub Pages concluir a publicação.
-4) No celular, feche o PulseFit e abra novamente pelo endereço HTTPS. O Service Worker v89 atualizará o cache.
+COMO ATUALIZAR
+1) Antes, no app: Treinos > Exportar Tudo (backup).
+2) Envie TODOS os arquivos deste ZIP para a raiz do repositório (são todos soltos, sem pastas).
+3) Aguarde o GitHub Pages publicar.
+4) Remova o atalho antigo da tela inicial.
+5) Abra o site no Chrome, menu ⋮ > Adicionar à tela inicial > Instalar (não "Criar atalho").
+Não limpe os dados do site no navegador.
 
-Ajustes v89:
-- Barra de descanso mais baixa.
-- Coluna própria para o descanso em cada série.
-- Botão de série concluída centralizado na linha.
-
-Correções v88:
-- Sem conexão, a tela de corrida não congela mais quando o mapa não carrega.
-- A tela do mapa não pisca mais entre mapa e ficha.
-- Janelas (editar corrida, observações) e avisos aparecem acima do mapa.
-- Novo botão X no mapa para voltar à navegação (toque em Ficha para reabrir).
-- Editar uma corrida atualiza a tela imediatamente e não troca mais as etapas ao só renomear.
-- Botão Iniciar aparece inteiro com o painel do mapa recolhido.
-- Excluir exercício, divisão, refeição, alimento ou pesagem agora pede confirmação.
-- Aviso na tela não bloqueia o cabeçalho após fechar uma janela.
-
-Faça backup dos dados no próprio PulseFit antes de atualizar. Não limpe o armazenamento do navegador.
+NOVIDADES
+- A tela é reativada quando você volta ao app.
+- Indicador "Tela ligada" na corrida (toque para ligar ou desligar).
+- Aviso quando o celular recusa o pedido.
+- Tela liberada ao finalizar o treino ou a corrida.
+- Ícone novo.
