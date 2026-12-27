@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>PulseFit v88 — Correção de alternância de telas</title>
+  <title>PulseFit v88 — Corrida com mapa em tela cheia</title>
   <style>
     :root {
       --bg: #000000;
@@ -5554,6 +5554,7 @@ textarea { min-height: 92px; line-height: 1.45; }
 
     window.closeModal = function(id) {
       document.getElementById(id).classList.remove('open');
+      if (!document.querySelector('.modal-backdrop.open')) document.getElementById('toastContainer').classList.remove('in-modal');
     };
 
     function formatTime(sec) {
@@ -6399,6 +6400,7 @@ textarea { min-height: 92px; line-height: 1.45; }
         return;
       }
 
+      if (window.pfRunMapSheet) window.pfRunMapSheet.restore();
       runContainer.dataset.runSplitId = split.id;
       runContainer.innerHTML = `
         <div class="workout-summary-card">
@@ -7342,6 +7344,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     };
 
     window.deleteSplit = function(progId, splitId) {
+      if (!confirm('Excluir esta divisão e todos os seus exercícios?')) return;
       const prog = appState.programs.find(p => p.id === progId);
       if (!prog) return;
       prog.splits = prog.splits.filter(s => s.id !== splitId);
@@ -7568,7 +7571,9 @@ textarea { min-height: 92px; line-height: 1.45; }
           steps = buildStandardRunSteps(warmup, reps, work, rest, cooldown);
         } else {
           const found = RUN_PRESETS.find(rp => rp.id === presetId) || RUN_PRESETS[0];
-          steps = found.steps.map(st => ({ ...st }));
+          const old = prog.splits.find(item => item.id === editSplitId)?.runConfig;
+          const keep = old?.steps?.length && (!presetId || presetId === (old.presetId || 'tiros-400'));
+          steps = (keep ? old.steps : found.steps).map(st => ({ ...st }));
         }
         runConfig = { presetId, distanceKm, notes, customParams, steps };
       }
@@ -7582,6 +7587,9 @@ textarea { min-height: 92px; line-height: 1.45; }
           s.color = selectedSplitColor;
           s.runConfig = runConfig;
           if (runState.splitId === s.id) {
+            clearInterval(runState.intervalId);
+            runState.isRunning = false;
+            runState.stepEndTime = null;
             runState.splitId = null; // Force re-init of run timer steps
           }
         }
@@ -7607,6 +7615,8 @@ textarea { min-height: 92px; line-height: 1.45; }
 
       saveData();
       closeModal('splitModal');
+      if (window.pfRunMapSheet) window.pfRunMapSheet.restore();
+      delete document.getElementById('runningSplitContainer').dataset.runSplitId;
       renderProgramsManager();
       renderWorkoutView();
     });
@@ -7785,6 +7795,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     };
 
     window.deleteExercise = function(exId) {
+      if (!confirm('Excluir este exercício?')) return;
       const split = getActiveSplit();
       if (!split) return;
       split.exercises = split.exercises.filter(e => e.id !== exId);
@@ -9159,6 +9170,7 @@ ${promptMeals}`);
     });
 
     window.deleteMeal = function(mealId) {
+      if (!confirm('Excluir esta refeição e todos os alimentos dela?')) return;
       appState.meals = appState.meals.filter(m => m.id !== mealId);
       saveData();
       renderDietPlanAndTotalizer();
@@ -9326,6 +9338,7 @@ ${promptMeals}`);
     });
 
     window.deleteFoodItem = function(mealId, foodId) {
+      if (!confirm('Excluir este alimento?')) return;
       const meal = appState.meals.find(m => m.id === mealId);
       if (!meal) return;
       meal.items = meal.items.filter(f => f.id !== foodId);
@@ -9601,6 +9614,7 @@ ${promptMeals}`);
     });
 
     window.deleteWeightLog = function(id) {
+      if (!confirm('Excluir esta pesagem?')) return;
       appState.weightLogs = appState.weightLogs.filter(l => l.id !== id);
       saveData();
       renderWeightTracker();
@@ -10751,6 +10765,7 @@ pfApplySplitColor();
 
 
     </script>
+<style id="pf-v88">#pfRunMapSheet.is-collapsed{max-height:248px}body.pf-run-map-mode #pfRunMapStage .route-map-overlay{top:calc(env(safe-area-inset-top) + 160px);z-index:600}body.pf-run-map-mode .modal-backdrop{z-index:10000}body.pf-run-map-mode .toast-container{z-index:10001}#pfRunMapTop .pf-map-exit{margin-left:8px;flex:none}#pfRunMapTop .route-compact-head{right:108px}</style>
 <style id="pf-motion">
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.22,1,.36,1); }
@@ -10873,7 +10888,7 @@ pfApplySplitColor();
   function currentElapsed(){return state.elapsedBefore+(state.mode==='recording'?Date.now()-state.startedAt:0);}
   function updateStats(){const d=$('routeDistance'),t=$('routeDuration'),p=$('routePace'),km=state.distance/1000,sec=currentElapsed()/1000;if(d)d.innerHTML=fmtDistance(state.distance)+' <small>km</small>';if(t)t.textContent=fmtTime(currentElapsed());if(p)p.innerHTML=km>=.02&&sec>0?fmtTime(sec/km*1000)+' <small>/km</small>':'--:-- <small>/km</small>';const m=$('routeMotionStatus');if(m)m.textContent=state.lastMotion||state.currentPhase.label;}
   function setControls(){const a=$('routeStartBtn'),b=$('routePauseBtn'),c=$('routeStopBtn');if(a){a.disabled=state.mode==='recording';a.textContent=state.mode==='paused'?'▶ Retomar GPS':'▶ Iniciar GPS';}if(b)b.disabled=state.mode!=='recording';if(c)c.disabled=state.mode==='idle';}
-  function loadLeaflet(){if(window.L)return Promise.resolve();if(state.leafletLoading)return state.leafletLoading;state.leafletLoading=new Promise((resolve,reject)=>{if(!document.querySelector('link[data-pf-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';l.dataset.pfLeaflet='1';document.head.appendChild(l);}const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Não foi possível carregar o mapa. Verifique a conexão.'));document.head.appendChild(sc);});return state.leafletLoading;}
+  function loadLeaflet(){if(window.L)return Promise.resolve();if(state.leafletLoading)return state.leafletLoading;state.leafletLoading=new Promise((resolve,reject)=>{if(!document.querySelector('link[data-pf-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';l.dataset.pfLeaflet='1';document.head.appendChild(l);}const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=resolve;sc.onerror=()=>{sc.remove();state.leafletLoading=null;reject(new Error('Não foi possível carregar o mapa. Verifique a conexão.'));};document.head.appendChild(sc);});return state.leafletLoading;}
   async function ensureMap(){await loadLeaflet();const mapEl=$('pulseRouteMap');if(!mapEl)return;if(state.map){setTimeout(()=>state.map.invalidateSize(),100);return;}state.map=L.map(mapEl,{zoomControl:true,preferCanvas:true}).setView([-14.235,-51.9253],4);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',updateWhenIdle:true,keepBuffer:2}).addTo(state.map);setTimeout(()=>state.map&&state.map.invalidateSize(),180);drawPoints(state.points,false);}
   function clearMap(){if(!state.map)return;state.lineLayers.forEach(l=>state.map.removeLayer(l));state.lineLayers=[];if(state.marker){state.map.removeLayer(state.marker);state.marker=null;}if(state.accuracy){state.map.removeLayer(state.accuracy);state.accuracy=null;}}
   function drawPoints(points,fit=false){if(!state.map)return;state.lineLayers.forEach(l=>state.map.removeLayer(l));state.lineLayers=[];let group=[];for(let i=0;i<points.length;i++){const pt=points[i],key=pt.status||'running';if(!group.length||group[group.length-1].key!==key)group.push({key,pts:[]});group[group.length-1].pts.push([pt.lat,pt.lng]);}group.forEach(g=>{if(g.pts.length>1){const kind=PHASES[g.key]?.[0]||g.key;const color=COLORS[kind]||COLORS.other;state.lineLayers.push(L.polyline(g.pts,{color,weight:5,opacity:.94,lineCap:'round',lineJoin:'round'}).addTo(state.map));}});if(points.length){const last=points[points.length-1];if(state.marker)state.marker.setLatLng([last.lat,last.lng]);else state.marker=L.circleMarker([last.lat,last.lng],{radius:7,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1}).addTo(state.map);if(fit){const all=points.map(p=>[p.lat,p.lng]);if(all.length>1)state.map.fitBounds(L.latLngBounds(all).pad(.18));else state.map.setView(all[0],17);}}}
@@ -10905,9 +10920,10 @@ pfApplySplitColor();
       mount.replaceChildren(routePanelElement);
       routePanelElement.style.display='flex';
       requestAnimationFrame(()=>{ if(state.map) state.map.invalidateSize(); else ensureMap().catch(e=>hint(e.message,false)); });
-    } else if(!state.map){ ensureMap().catch(e=>hint(e.message,false)); }
+    }
     return true;
   }
+  window.addEventListener('online',()=>{if(!state.map&&$('pulseRunMapMount'))ensureMap().catch(e=>hint(e.message,false));});
   window.pfRouteAttachRunMap=attachPanel;
   window.pfRouteInvalidateMap=function(){if(state.map)setTimeout(()=>state.map.invalidateSize({animate:false}),120);};
   window.pfRouteCenter=function(){if(!state.map)return;const last=state.points[state.points.length-1];if(last)state.map.setView([last.lat,last.lng],17,{animate:true});else state.map.setView(state.map.getCenter(),Math.max(15,state.map.getZoom()),{animate:true});};
@@ -10991,6 +11007,9 @@ pfApplySplitColor();
     if(status)moveNode(status,top);
     const center=document.createElement('button');center.type='button';center.className='pf-map-center';center.title='Centralizar no percurso';center.textContent='◎';center.addEventListener('click',()=>{if(window.pfRouteCenter)window.pfRouteCenter();});
     top.appendChild(center);
+    const exit=document.createElement('button');exit.type='button';exit.className='pf-map-center pf-map-exit';exit.title='Sair do mapa';exit.setAttribute('aria-label','Sair do mapa');exit.textContent='✕';
+    exit.addEventListener('click',()=>{dismissed=true;restore();});
+    top.appendChild(exit);
   }
   function moveNode(node,parent){
     if(!node||!parent)return;
@@ -11007,21 +11026,12 @@ pfApplySplitColor();
       else if(node.isConnected){/* Keep connected if its original container was deliberately rerendered. */}
     }
     movedNodes.clear();
+    const mount=$('pulseRunMapMount');if(mount)mount.style.display='';
   }
   function collapse(){if(!sheet)return;sheet.classList.add('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌃';}
   function expand(){if(!sheet)return;sheet.classList.remove('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌄';}
   function toggleSheet(){sheet?.classList.contains('is-collapsed')?expand():collapse();}
-  function isRunVisible(rc){
-    if(!rc||getComputedStyle(rc).display==='none')return false;
-    const view=$('view-workout');
-    if(!view||!view.classList.contains('active'))return false;
-    // O cartão do cronômetro é movido para o bottom sheet durante a corrida.
-    // Verificar somente dentro de runningSplitContainer fazia o observer concluir
-    // incorretamente que a corrida havia sumido, restaurar os nós e reabri-la em loop.
-    const timerInOriginal=!!rc.querySelector('#runTankLiquid');
-    const timerInSheet=!!content?.querySelector('#runTankLiquid');
-    return timerInOriginal||timerInSheet;
-  }
+  function isRunVisible(rc){if(!rc||getComputedStyle(rc).display==='none')return false;const view=$('view-workout');return !!(view&&view.classList.contains('active')&&$('runTankLiquid'));}
   function invalidate(){if(window.pfRouteInvalidateMap)window.pfRouteInvalidateMap();else window.dispatchEvent(new Event('resize'));setTimeout(()=>window.dispatchEvent(new Event('pf-run-map-resize')),100);}
   function restore(){
     restoreNodes();document.body.classList.remove('pf-run-map-mode');invalidate();
@@ -11033,7 +11043,9 @@ pfApplySplitColor();
       return;
     }
     if(dismissed)return;
-    create();document.body.classList.add('pf-run-map-mode');
+    create();const entering=!document.body.classList.contains('pf-run-map-mode'),before=movedNodes.size;
+    if(entering)document.body.classList.add('pf-run-map-mode');
+    const head=panel.querySelector('.route-compact-head');if(head)moveNode(head,top);
     const programStrip=$('programStrip'),splitTabs=$('splitTabsRow');
     if(programStrip)moveNode(programStrip,nav);
     if(splitTabs)moveNode(splitTabs,nav);
@@ -11049,8 +11061,8 @@ pfApplySplitColor();
     if(card)moveNode(card,content);
     if(drawer)moveNode(drawer,content);
     if(finish)moveNode(finish,content);
-    const mount=$('pulseRunMapMount');if(mount)mount.style.display='none';
-    invalidate();
+    const mount=$('pulseRunMapMount');if(mount&&mount.style.display!=='none')mount.style.display='none';
+    if(entering||movedNodes.size!==before)invalidate();
   }
   function queueSync(){if(syncQueued)return;syncQueued=true;requestAnimationFrame(()=>{syncQueued=false;sync();});}
   // A troca de divisão deve primeiro devolver os nós ao HTML original; assim o renderizador
