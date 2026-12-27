@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v95</title>
+  <title>PulseFit v96</title>
   <style>
     :root {
       --bg: #000000;
@@ -10598,10 +10598,12 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     }
     .run-wave-layer.wave-back {
       animation: pfTankWaveBack 8.4s linear infinite !important;
+      animation-play-state: running !important;
       opacity: .42;
     }
     .run-wave-layer.wave-front {
       animation: pfTankWaveFront 5.2s linear infinite !important;
+      animation-play-state: running !important;
       opacity: .94;
     }
     .run-tank-liquid::after,
@@ -10630,10 +10632,12 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     }
     #tmOv .pf-ov-wave-back {
       animation: pfTankWaveBack 8.4s linear infinite !important;
+      animation-play-state: running !important;
       opacity: .42;
     }
     #tmOv .pf-ov-wave-front {
       animation: pfTankWaveFront 5.2s linear infinite !important;
+      animation-play-state: running !important;
       opacity: .94;
     }
 
@@ -10646,6 +10650,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
       top: -15px !important;
       bottom: auto !important;
       animation: pfRestWaveFront 5.8s linear infinite !important;
+      animation-play-state: running !important;
       will-change: transform;
       transform: translate3d(0,0,0);
     }
@@ -10666,6 +10671,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
       -webkit-mask-size: 240px 17px;
       mask-size: 240px 17px;
       animation: pfRestWaveBack 8.6s linear infinite;
+      animation-play-state: running !important;
       will-change: transform;
     }
 
@@ -10689,11 +10695,15 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
       0%,100% { background-position: 120% 0; opacity: .22; }
       50% { background-position: -20% 0; opacity: .48; }
     }
+    /* v96: movimento líquido permanece ativo mesmo com "reduzir animações" do sistema. */
     @media (prefers-reduced-motion: reduce) {
-      .run-wave-layer, #tmOv .pf-ov-wave-back, #tmOv .pf-ov-wave-front,
-      .rest-bar .pf-bar-wave, .rest-bar .pf-bar-liquid::before,
-      .run-tank-liquid::after, #tmOv .pf-ov-liquid::after,
-      .rest-bar .pf-bar-liquid::after { animation: none !important; }
+      .run-wave-layer.wave-back { animation: pfTankWaveBack 8.4s linear infinite !important; animation-play-state: running !important; }
+      .run-wave-layer.wave-front { animation: pfTankWaveFront 5.2s linear infinite !important; animation-play-state: running !important; }
+      #tmOv .pf-ov-wave-back { animation: pfTankWaveBack 8.4s linear infinite !important; animation-play-state: running !important; }
+      #tmOv .pf-ov-wave-front { animation: pfTankWaveFront 5.2s linear infinite !important; animation-play-state: running !important; }
+      .rest-bar .pf-bar-wave { animation: pfRestWaveFront 5.8s linear infinite !important; animation-play-state: running !important; }
+      .rest-bar .pf-bar-liquid::before { animation: pfRestWaveBack 8.6s linear infinite !important; animation-play-state: running !important; }
+      .run-tank-liquid::after, #tmOv .pf-ov-liquid::after, .rest-bar .pf-bar-liquid::after { animation: pfFluidSheen 9s ease-in-out infinite !important; animation-play-state: running !important; }
     }
 
 </style>
