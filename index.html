@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>PulseFit v82 — Musculação, Corrida &amp; Dieta</title>
+  <title>PulseFit v85 — Musculação, Corrida &amp; Dieta</title>
   <style>
     :root {
       --bg: #000000;
@@ -1907,7 +1907,7 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       padding-bottom: env(safe-area-inset-bottom);
       z-index: 30;
     }
@@ -3809,6 +3809,49 @@ textarea { min-height: 92px; line-height: 1.45; }
   #pulseRunMapMount{margin-top:14px;border-top:1px solid var(--border);padding-top:4px}
 </style>
 
+
+<style id="pulsefit-v85-run-compact">
+  /* Navegação inferior usa exatamente cinco abas; remove a coluna vazia deixada pela antiga aba Percursos. */
+  nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  /* A corrida mantém um único cronômetro e seus próprios botões. O mapa é um painel complementar compacto. */
+  #pulseRunMapMount { margin-top: 8px !important; padding-top: 7px !important; border-top: 1px solid var(--border); }
+  #pulseRunMapMount #pulseRoutePanel { gap: 6px !important; padding: 0 !important; }
+  .route-compact-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:25px; }
+  .route-compact-head > strong { font-size:.76rem; font-weight:850; }
+  .route-compact-head .route-gps-pill { padding:4px 8px; font-size:.62rem; }
+  #pulseRunMapMount .route-map-shell { height:clamp(112px, 19vh, 150px) !important; min-height:112px !important; border-radius:13px !important; }
+  #pulseRunMapMount .route-map-overlay { top:6px; padding:5px 8px; font-size:.6rem; }
+  .route-compact-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .route-compact-stats > div { min-width:0; padding:5px 7px; border-radius:10px; background:var(--surface-2); display:flex; flex-direction:column; gap:2px; }
+  .route-compact-stats span { color:var(--text-muted); font-size:.56rem; font-weight:750; text-transform:uppercase; letter-spacing:.25px; }
+  .route-compact-stats strong { font-size:.78rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+  .route-compact-stats strong small { font-size:.58rem; color:var(--text-muted); }
+  #pulseRunMapMount .route-legend { gap:4px 9px; font-size:.56rem; padding:0 2px; }
+  #pulseRunMapMount .route-legend i { width:7px; height:7px; }
+  /* Elementos antigos do painel GPS não são repetidos: tempo, botões, privacidade e histórico já têm lugar próprio. */
+  #pulseRunMapMount .route-controls,
+  #pulseRunMapMount .route-history-card,
+  #pulseRunMapMount .route-privacy-note,
+  #pulseRunMapMount .route-page-head,
+  #pulseRunMapMount .route-stats-grid,
+  #pulseRunMapMount .route-motion-card { display:none !important; }
+  @media (max-height:760px) {
+    #runTankWrapper .run-tank-glass { height:145px !important; }
+    #runTankWrapper { margin-top:6px !important; margin-bottom:6px !important; }
+    .run-stats-strip { margin-top:6px !important; margin-bottom:6px !important; }
+    .run-controls { gap:6px !important; }
+    .run-ctrl-btn { min-height:38px !important; }
+    #pulseRunMapMount .route-map-shell { height:112px !important; min-height:112px !important; }
+    #pulseRunMapMount { margin-top:5px !important; }
+    #runDrawer { margin-top:6px !important; }
+    .finish-workout-btn { margin-top:6px !important; }
+  }
+  @media (max-width:380px) {
+    .route-compact-stats strong { font-size:.7rem; }
+    #pulseRunMapMount .route-legend { gap:3px 6px; font-size:.52rem; }
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -4164,38 +4207,23 @@ textarea { min-height: 92px; line-height: 1.45; }
     </div></section>
 
     <!-- Template do mapa: montado somente dentro do cartão de corrida. -->
+    <!-- Mapa compacto: aparece somente dentro da ficha de corrida. Os controles e o cronômetro são os da própria corrida. -->
     <template id="routePanelTemplate">
-      <div class="route-page-head">
-        <div>
-          <div class="route-eyebrow">RASTREAMENTO INTEGRADO</div>
-          <h2>GPS do treino</h2>
-          <p>Mapa, distância e ritmo atualizados durante sua corrida ou caminhada.</p>
-        </div>
+      <div class="route-compact-head">
+        <strong>Mapa ao vivo</strong>
         <div class="route-gps-pill" id="routeGpsStatus"><span class="route-status-dot"></span> GPS desligado</div>
       </div>
-
       <div class="route-map-shell">
         <div id="pulseRouteMap" role="application" aria-label="Mapa do percurso"></div>
-        <div class="route-map-overlay" id="routeMapHint">Ative sua localização para começar.</div>
+        <div class="route-map-overlay" id="routeMapHint">Toque em Iniciar para registrar seu percurso.</div>
       </div>
-      <div class="route-legend" aria-label="Legenda do percurso"><span><i style="background:#16a34a"></i>Corrida</span><span><i style="background:#0ea5e9"></i>Caminhada</span><span><i style="background:#f59e0b"></i>Parado/descanso</span><span><i style="background:#ef4444"></i>Tiro forte</span></div>
-      <div class="route-stats-grid">
-        <div class="route-stat"><span>Distância</span><strong id="routeDistance">0,00 <small>km</small></strong></div>
-        <div class="route-stat"><span>Tempo</span><strong id="routeDuration">00:00</strong></div>
-        <div class="route-stat"><span>Ritmo médio</span><strong id="routePace">--:-- <small>/km</small></strong></div>
+      <div class="route-compact-stats">
+        <div><span>Distância GPS</span><strong id="routeDistance">0,00 <small>km</small></strong></div>
+        <div><span>Ritmo médio</span><strong id="routePace">--:-- <small>/km</small></strong></div>
+        <div><span>Atividade</span><strong id="routeMotionStatus">Aguardando</strong></div>
       </div>
-      <div class="route-motion-card"><span>STATUS DETECTADO</span><strong id="routeMotionStatus">Aguardando início</strong></div>
-      <div class="route-controls">
-        <button type="button" class="btn-block btn-accent" id="routeStartBtn">▶ Iniciar GPS</button>
-        <button type="button" class="btn-block btn-ghost" id="routePauseBtn" disabled>Ⅱ Pausar</button>
-        <button type="button" class="btn-block btn-danger" id="routeStopBtn" disabled>■ Finalizar</button>
-      </div>
-      <div class="route-privacy-note"><span>🔒</span><span>Seu trajeto fica salvo somente neste dispositivo. O GPS só é solicitado quando você inicia um percurso.</span></div>
-      <div class="route-history-card">
-        <div class="route-history-head"><div><strong>Histórico de percursos</strong><small id="routeHistoryCount">0 atividades</small></div><button type="button" class="route-text-btn" id="routeClearViewBtn">Limpar mapa</button></div>
-        <div id="routeHistoryList" class="route-history-list"><div class="route-empty">Seus percursos registrados aparecerão aqui.</div></div>
-      </div>
-        </template>
+      <div class="route-legend" aria-label="Legenda do percurso"><span><i style="background:#16a34a"></i>Corrida</span><span><i style="background:#0ea5e9"></i>Caminhada</span><span><i style="background:#f59e0b"></i>Parado</span><span><i style="background:#ef4444"></i>Tiro</span></div>
+    </template>
 
   </main>
 
@@ -6046,6 +6074,7 @@ textarea { min-height: 92px; line-height: 1.45; }
       const split = getActiveSplit();
       if (!split || split.type !== 'run') return;
       const steps = split.runConfig?.steps || [];
+      if (window.pfRouteFinish) window.pfRouteFinish();
       clearInterval(runState.intervalId);
       clearScheduledAlarms('run');
       runState.leftMs = null;
