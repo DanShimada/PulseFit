@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v91</title>
+  <title>PulseFit v92</title>
   <style>
     :root {
       --bg: #000000;
@@ -3765,6 +3765,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     </div>
     <div class="header-actions">
       <button class="icon-btn active" id="soundBtn" title="Alternar Som">🔊</button>
+      <button type="button" class="icon-btn" id="pfWakePill" title="Manter tela ligada" aria-label="Manter tela ligada" aria-pressed="false">💡</button>
       <button class="icon-btn" id="themeBtn" title="Alternar Tema Claro/Escuro">🌙</button>
       <button class="icon-btn" id="fullscreenBtn" title="Tela Cheia">⛶</button>
       <button class="icon-btn" id="pwaInstallBtn" title="Instalar PulseFit" aria-label="Instalar PulseFit" style="display:none">⬇</button>
@@ -6196,7 +6197,7 @@ textarea { min-height: 92px; line-height: 1.45; }
             <button type="button" id="runStartPauseBtn" class="run-ctrl-btn run-ctrl-pri" style="background:${phaseColor};" onclick="toggleRunStartPause()">${startBtnText}</button>
             <button type="button" class="run-ctrl-btn run-ctrl-sec" onclick="skipRunStep()">Pular ⏭</button>
           </div>
-          <div class="pf-wake-row"><button type="button" id="pfWakePill" class="pf-wake-pill">☾ Manter tela</button></div>
+          
         </div>
 
         <div id="runDrawer" class="run-drawer ${runState.drawerOpen ? 'open' : ''}">
@@ -6211,7 +6212,6 @@ textarea { min-height: 92px; line-height: 1.45; }
           ${finishBtnLabel}
         </button>
       `;
-      pfWakeRender();
     }
 
     function getWeightSummary(setLogs) {
@@ -6224,6 +6224,19 @@ textarea { min-height: 92px; line-height: 1.45; }
 
     // VIEW 1: UNIFIED WORKOUT RENDER (GYM OR RUN)
     function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function pfShowActiveChip() {
+      requestAnimationFrame(() => {
+        const row = document.getElementById('splitTabsRow');
+        const chip = row && row.querySelector('.split-chip.active');
+        if (!chip || !row.clientWidth) return;
+        const r = row.getBoundingClientRect(), c = chip.getBoundingClientRect();
+        row.scrollLeft += (c.left - r.left) - (r.width - c.width) / 2;
+      });
+    }
+    document.addEventListener('click', e => { if (e.target.closest('.nav-btn[data-tab="workout"]')) setTimeout(pfShowActiveChip, 60); });
+    window.addEventListener('resize', pfShowActiveChip);
+    window.addEventListener('load', () => setTimeout(pfShowActiveChip, 300));
+
     function renderWorkoutView() {
       const progSelect = document.getElementById('activeProgramSelect');
       const noneOption = !appState.activeProgramId
@@ -6277,6 +6290,8 @@ textarea { min-height: 92px; line-height: 1.45; }
           </button>
         `;
       }).join('') + `<button class="split-chip" style="border-style:dashed;color:var(--accent);" onclick="openSplitModal('${prog.id}')">+ Divisão</button>`;
+
+      pfShowActiveChip();
 
       const split = getActiveSplit();
       const progStrip = document.getElementById('programStrip');
@@ -8354,8 +8369,11 @@ ${promptMeals}`);
       const b = document.getElementById('pfWakePill');
       if (!b) return;
       const on = Boolean(wakeLock && !wakeLock.released);
-      b.textContent = on ? '☀️ Tela ligada' : (wakeWanted ? '⚠️ Tela pode apagar' : '☾ Manter tela');
-      b.className = 'pf-wake-pill' + (on ? ' on' : (wakeWanted ? ' warn' : ''));
+      const warn = !on && wakeWanted;
+      b.textContent = warn ? '⚠️' : '💡';
+      b.classList.toggle('active', on);
+      b.title = on ? 'Tela sempre ligada: ativada' : (warn ? 'A tela pode apagar' : 'Manter tela ligada');
+      b.setAttribute('aria-label', b.title);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
@@ -8397,7 +8415,7 @@ ${promptMeals}`);
 
     document.addEventListener('click', e => {
       if (e.target.closest('#pfWakePill')) {
-        if (wakeLock && !wakeLock.released) releaseWakeLock(); else requestWakeLock(false);
+        if (wakeLock && !wakeLock.released) { releaseWakeLock(); showToast('Tela sempre ligada desativada.', 'info', 1800); } else requestWakeLock(false);
       } else if (wakeWanted && !wakeLock) {
         acquireWakeLock();
       }
@@ -9607,19 +9625,44 @@ ${promptMeals}`);
       _soundBtnInit.classList.toggle('active', soundEnabled);
       _soundBtnInit.textContent = soundEnabled ? '🔊' : '🔇';
     }
-    // Detecção automática do treino do dia ao abrir o app
-    (function autoSelectTodaySplit() {
+    // Virada de dia: seleciona o treino de hoje. Virada de semana (segunda-feira): desmarca as séries.
+    let pfDayKey = '';
+    function pfWeekKey(d) {
+      return toDateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+    }
+    function pfCheckNewDay() {
+      const now = new Date();
+      const today = toDateKey(now);
+      if (today === pfDayKey) return false;
+      const firstRun = !pfDayKey;
+      pfDayKey = today;
+
+      const week = pfWeekKey(now);
+      let cleared = false;
+      if (appState.weekKey !== week) {
+        if (appState.weekKey) {
+          (appState.programs || []).forEach(p => (p.splits || []).forEach(sp => (sp.exercises || []).forEach(ex => (ex.setLogs || []).forEach(set => {
+            if (set.done) { set.done = false; cleared = true; }
+          }))));
+        }
+        appState.weekKey = week;
+      }
+
       const prog = getActiveProgram();
-      if (!prog || !Array.isArray(prog.splits) || !prog.splits.length) return;
-      const todayDow = new Date().getDay();
-      const todaySplit = prog.splits.find(s => Array.isArray(s.days) && s.days.includes(todayDow));
-      if (todaySplit && appState.activeSplitId !== todaySplit.id) {
+      const todaySplit = prog && (prog.splits || []).find(x => Array.isArray(x.days) && x.days.includes(now.getDay()));
+      if (todaySplit && !runState.isRunning) {
         appState.activeSplitId = todaySplit.id;
         activeExerciseIndex = 0;
         isWorkoutStarted = false;
-        saveData();
       }
-    })();
+      saveData();
+      if (!firstRun) renderWorkoutView();
+      if (cleared) setTimeout(() => showToast('Nova semana: séries desmarcadas.', 'info', 3500), 400);
+      return true;
+    }
+    pfCheckNewDay();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pfCheckNewDay(); });
+    setInterval(pfCheckNewDay, 60000);
 
     applyTheme(currentTheme, false);
     renderWorkoutView();
@@ -10513,7 +10556,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @media (max-height:720px){.exercise-stage .sets-rows[data-n="6"]{gap:1px}}
 @media (max-width:359px){.exercise-stage .sets-rows .step-mini-btn{width:20px;min-width:20px}.sets-table-header,.exercise-stage .sets-rows .set-log-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 32px 30px;column-gap:3px}}
 </style>
-<style id="pf-v90">.pf-wake-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;padding:6px 10px;font-size:.68rem;font-weight:800;border:1px solid rgba(255,255,255,.18);background:rgba(15,20,28,.88);color:#fff;cursor:pointer}.pf-wake-pill.on{background:#facc15;color:#111;border-color:#facc15}.pf-wake-pill.warn{background:#b91c1c;border-color:#ef4444}.pf-wake-row{display:flex;justify-content:center;margin-top:8px}</style>
+<style id="pf-v90"></style>
 <style id="pf-motion">
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.22,1,.36,1); }

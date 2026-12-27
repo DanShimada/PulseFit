@@ -1,10 +1,10 @@
-PULSEFIT PWA v91 — CORRIDA SEM MAPA
+PULSEFIT PWA v92
 
 1) Antes, no app: Treinos > Exportar Tudo (backup).
 2) Envie TODOS os arquivos deste ZIP para a raiz do repositório GitHub Pages.
 3) Aguarde publicar, feche o PulseFit e abra de novo.
 Não limpe os dados do site no navegador.
 
-- Mapa e GPS removidos; use o Strava para o percurso.
-- Relógio de corrida com o visual da v79.
-- Mantidos: cronômetros, voz, sons, tela ligada e ícone.
+- Botão de tela ligada no topo, ao lado do som.
+- Séries desmarcadas automaticamente a cada nova semana (segunda-feira).
+- A aba do treino do dia aparece centralizada ao abrir o app.
