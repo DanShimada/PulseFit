@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>PulseFit v87 — Corrida com mapa em tela cheia</title>
+  <title>PulseFit v88 — Correção de alternância de telas</title>
   <style>
     :root {
       --bg: #000000;
@@ -11011,7 +11011,17 @@ pfApplySplitColor();
   function collapse(){if(!sheet)return;sheet.classList.add('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌃';}
   function expand(){if(!sheet)return;sheet.classList.remove('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌄';}
   function toggleSheet(){sheet?.classList.contains('is-collapsed')?expand():collapse();}
-  function isRunVisible(rc){if(!rc||getComputedStyle(rc).display==='none')return false;const view=$('view-workout');return !!(view&&view.classList.contains('active')&&rc.querySelector('#runTankLiquid'));}
+  function isRunVisible(rc){
+    if(!rc||getComputedStyle(rc).display==='none')return false;
+    const view=$('view-workout');
+    if(!view||!view.classList.contains('active'))return false;
+    // O cartão do cronômetro é movido para o bottom sheet durante a corrida.
+    // Verificar somente dentro de runningSplitContainer fazia o observer concluir
+    // incorretamente que a corrida havia sumido, restaurar os nós e reabri-la em loop.
+    const timerInOriginal=!!rc.querySelector('#runTankLiquid');
+    const timerInSheet=!!content?.querySelector('#runTankLiquid');
+    return timerInOriginal||timerInSheet;
+  }
   function invalidate(){if(window.pfRouteInvalidateMap)window.pfRouteInvalidateMap();else window.dispatchEvent(new Event('resize'));setTimeout(()=>window.dispatchEvent(new Event('pf-run-map-resize')),100);}
   function restore(){
     restoreNodes();document.body.classList.remove('pf-run-map-mode');invalidate();
