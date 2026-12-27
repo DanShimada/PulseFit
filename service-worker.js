@@ -1,6 +1,6 @@
-/* PulseFit PWA — app shell cache. Map tiles and third-party API responses are intentionally not cached. */
+/* PulseFit PWA — app shell cache. Third-party responses are intentionally not cached. */
 'use strict';
-const CACHE_NAME = 'pulsefit-shell-v90';
+const CACHE_NAME = 'pulsefit-shell-v91';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  // Leave OpenStreetMap tiles, Leaflet CDN, and every other third-party host untouched.
+  // Leave third-party hosts untouched.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

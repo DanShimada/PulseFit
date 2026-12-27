@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PulseFit — Musculação, Corrida & Dieta",
   "short_name": "PulseFit",
-  "description": "Treinos, dieta, temporizadores e acompanhamento de percursos GPS.",
+  "description": "Treinos, dieta e temporizadores.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

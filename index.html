@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" id="metaThemeColor" content="#000000" />
-  <meta name="description" content="PulseFit — musculação, corrida, dieta e acompanhamento de percursos." />
+  <meta name="description" content="PulseFit — musculação, corrida e dieta." />
   <meta name="application-name" content="PulseFit" />
   <meta name="apple-mobile-web-app-title" content="PulseFit" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v90 — Corrida com mapa em tela cheia</title>
+  <title>PulseFit v91</title>
   <style>
     :root {
       --bg: #000000;
@@ -3754,244 +3754,7 @@ textarea { min-height: 92px; line-height: 1.45; }
 
   </style>
 
-<style id="pulsefit-routes-style">
-  #pulseRoutePanel{gap:12px;padding:14px 0 8px;display:flex;flex-direction:column;width:100%;min-width:0}
-  #pulseRunMapMount #pulseRoutePanel{display:flex!important}
-  #pulseRunMapMount .route-map-shell{height:300px;min-height:260px}
-  #pulseRunMapMount .route-history-card{margin-bottom:4px}
-  .route-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .route-page-head h2{font-size:1.35rem;line-height:1.1;margin:3px 0 5px;font-weight:900;letter-spacing:-.04em}
-  .route-page-head p{margin:0;color:var(--text-muted);font-size:.78rem}
-  .route-eyebrow{font-size:.62rem;letter-spacing:1.6px;font-weight:900;color:var(--accent)}
-  .route-gps-pill{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--border);border-radius:999px;font-size:.67rem;font-weight:800;white-space:nowrap;background:var(--surface)}
-  .route-status-dot{width:7px;height:7px;border-radius:50%;background:#737373;box-shadow:0 0 0 3px #73737322}
-  .route-gps-pill.is-live .route-status-dot{background:#22c55e;box-shadow:0 0 0 3px #22c55e22;animation:routePulse 1.5s infinite}
-  .route-gps-pill.is-paused .route-status-dot{background:#f59e0b;box-shadow:0 0 0 3px #f59e0b22}
-  @keyframes routePulse{50%{box-shadow:0 0 0 7px #22c55e08}}
-  .route-map-shell{position:relative;width:100%;height:clamp(250px,42vh,390px);min-height:240px;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--surface-2);isolation:isolate}
-  #pulseRouteMap{width:100%;height:100%;z-index:1;background:var(--surface-2)}
-  #pulseRouteMap .leaflet-control-attribution{font-size:9px}
-  #pulseRouteMap .leaflet-control-zoom a{width:34px;height:34px;line-height:32px}
-  .route-map-overlay{position:absolute;z-index:500;left:50%;top:12px;transform:translateX(-50%);max-width:calc(100% - 28px);padding:7px 11px;border-radius:999px;background:rgba(8,12,20,.82);color:#fff;font-size:.68rem;font-weight:700;text-align:center;pointer-events:none;backdrop-filter:blur(8px);transition:opacity .25s}
-  .route-map-overlay.is-hidden{opacity:0}
-  .route-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .route-stat{min-width:0;padding:11px 8px;border-radius:15px;border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;gap:5px}
-  .route-stat span{font-size:.64rem;color:var(--text-muted);font-weight:750;text-transform:uppercase;letter-spacing:.5px}
-  .route-stat strong{font-size:clamp(1.02rem,4.5vw,1.32rem);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
-  .route-stat strong small{font-size:.65rem;color:var(--text-muted);letter-spacing:0}
-  .route-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .route-controls #routeStartBtn{grid-column:1/-1;min-height:48px}
-  .route-controls button{min-height:43px}
-  .route-controls button:disabled{opacity:.38;filter:saturate(.4)}
-  .route-controls .btn-danger{background:#dc2626;color:#fff;border:1px solid #dc2626;border-radius:12px;font-weight:850}
-  .route-privacy-note{display:flex;gap:8px;align-items:flex-start;padding:10px 11px;border-radius:13px;background:var(--surface-2);color:var(--text-muted);font-size:.69rem;line-height:1.4}
-  .route-history-card{padding:13px;border-radius:18px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
-  .route-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .route-history-head>div{display:flex;flex-direction:column;gap:2px}
-  .route-history-head strong{font-size:.9rem}.route-history-head small{font-size:.67rem;color:var(--text-muted)}
-  .route-text-btn{border:0;background:transparent;color:var(--accent);font-size:.7rem;font-weight:800;padding:7px;cursor:pointer}
-  .route-history-list{display:flex;flex-direction:column;gap:8px}
-  .route-empty{text-align:center;color:var(--text-muted);font-size:.75rem;padding:16px 8px}
-  .route-history-item{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;padding:10px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border)}
-  .route-history-main{min-width:0;display:flex;flex-direction:column;gap:4px;cursor:pointer}
-  .route-history-title{font-weight:850;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .route-history-meta{font-size:.65rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
-  .route-history-actions{display:flex;gap:5px}
-  .route-history-actions button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 9px;font-size:.68rem;font-weight:800}
-  @media(max-width:380px){.nav-btn{font-size:.58rem!important;padding-left:1px!important;padding-right:1px!important}.nav-icon{font-size:1.08rem!important}}
-  @media(min-width:600px){#pulseRoutePanel{max-width:100%;margin:0 auto}.route-map-shell{height:390px}}
-  @media(prefers-reduced-motion:reduce){.route-gps-pill.is-live .route-status-dot{animation:none}#pulseRoutePanel *{scroll-behavior:auto!important;transition:none!important}}
-
-  .route-legend{display:flex;flex-wrap:wrap;gap:7px 12px;padding:0 2px;color:var(--text-muted);font-size:.65rem;font-weight:750}
-  .route-legend span{display:flex;align-items:center;gap:5px}.route-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .route-motion-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
-  .route-motion-card span{font-size:.62rem;letter-spacing:.6px;font-weight:850;color:var(--text-muted)}.route-motion-card strong{font-size:.78rem}
-  #pulseRunMapMount{margin-top:14px;border-top:1px solid var(--border);padding-top:4px}
-</style>
-
-
-<style id="pulsefit-v87-run-compact">
-  /* Navegação inferior usa exatamente cinco abas; remove a coluna vazia deixada pela antiga aba Percursos. */
-  nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-  /* A corrida mantém um único cronômetro e seus próprios botões. O mapa é um painel complementar compacto. */
-  #pulseRunMapMount { margin-top: 8px !important; padding-top: 7px !important; border-top: 1px solid var(--border); }
-  #pulseRunMapMount #pulseRoutePanel { gap: 6px !important; padding: 0 !important; }
-  .route-compact-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:25px; }
-  .route-compact-head > strong { font-size:.76rem; font-weight:850; }
-  .route-compact-head .route-gps-pill { padding:4px 8px; font-size:.62rem; }
-  #pulseRunMapMount .route-map-shell { height:clamp(112px, 19vh, 150px) !important; min-height:112px !important; border-radius:13px !important; }
-  #pulseRunMapMount .route-map-overlay { top:6px; padding:5px 8px; font-size:.6rem; }
-  .route-compact-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  .route-compact-stats > div { min-width:0; padding:5px 7px; border-radius:10px; background:var(--surface-2); display:flex; flex-direction:column; gap:2px; }
-  .route-compact-stats span { color:var(--text-muted); font-size:.56rem; font-weight:750; text-transform:uppercase; letter-spacing:.25px; }
-  .route-compact-stats strong { font-size:.78rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
-  .route-compact-stats strong small { font-size:.58rem; color:var(--text-muted); }
-  #pulseRunMapMount .route-legend { gap:4px 9px; font-size:.56rem; padding:0 2px; }
-  #pulseRunMapMount .route-legend i { width:7px; height:7px; }
-  /* Elementos antigos do painel GPS não são repetidos: tempo, botões, privacidade e histórico já têm lugar próprio. */
-  #pulseRunMapMount .route-controls,
-  #pulseRunMapMount .route-history-card,
-  #pulseRunMapMount .route-privacy-note,
-  #pulseRunMapMount .route-page-head,
-  #pulseRunMapMount .route-stats-grid,
-  #pulseRunMapMount .route-motion-card { display:none !important; }
-  @media (max-height:760px) {
-    #runTankWrapper .run-tank-glass { height:145px !important; }
-    #runTankWrapper { margin-top:6px !important; margin-bottom:6px !important; }
-    .run-stats-strip { margin-top:6px !important; margin-bottom:6px !important; }
-    .run-controls { gap:6px !important; }
-    .run-ctrl-btn { min-height:38px !important; }
-    #pulseRunMapMount .route-map-shell { height:112px !important; min-height:112px !important; }
-    #pulseRunMapMount { margin-top:5px !important; }
-    #runDrawer { margin-top:6px !important; }
-    .finish-workout-btn { margin-top:6px !important; }
-  }
-  @media (max-width:380px) {
-    .route-compact-stats strong { font-size:.7rem; }
-    #pulseRunMapMount .route-legend { gap:3px 6px; font-size:.52rem; }
-  }
-</style>
-
-
-<style id="pulsefit-v87-strava-map-sheet">
-  :root { --pf-run-sheet-bg: rgba(18,20,27,.96); }
-  body.pf-run-map-mode { overflow:hidden !important; }
-  body.pf-run-map-mode > header,
-  body.pf-run-map-mode > nav,
-  body.pf-run-map-mode .bottom-nav,
-  body.pf-run-map-mode .fixed-ex-dock { display:none !important; }
-  #pfRunMapExperience { display:none; position:fixed; inset:0; z-index:9990; overflow:hidden; background:#111820; isolation:isolate; }
-  body.pf-run-map-mode #pfRunMapExperience { display:block; }
-  #pfRunMapStage { position:absolute; inset:0; background:#dce5e2; }
-  #pfRunMapStage .route-map-shell { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; min-height:100% !important; border:0 !important; border-radius:0 !important; }
-  #pfRunMapStage #pulseRouteMap { width:100%; height:100%; }
-  #pfRunMapStage .leaflet-control-zoom { margin-top:calc(env(safe-area-inset-top) + 58px) !important; }
-  #pfRunMapTop { position:absolute; z-index:700; top:calc(env(safe-area-inset-top) + 12px); left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; pointer-events:none; }
-  #pfRunMapTop > * { pointer-events:auto; }
-  #pfRunMapTop .route-compact-head { display:flex; align-items:center; gap:8px; }
-  #pfRunMapTop .route-compact-head > strong { display:none; }
-  #pfRunMapTop .route-gps-pill { background:rgba(15,20,28,.86); color:#fff; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(12px); box-shadow:0 4px 18px #0003; }
-  #pfRunMapTop .pf-map-center { width:42px; height:42px; border:0; border-radius:50%; background:rgba(15,20,28,.88); color:#fff; font-size:19px; box-shadow:0 4px 18px #0004; }
-  #pfRunMapSheet { position:absolute; z-index:800; left:0; right:0; bottom:0; max-height:min(78dvh,720px); height:auto; display:flex; flex-direction:column; overflow:hidden; color:#f8fafc; background:var(--pf-run-sheet-bg); border:1px solid rgba(255,255,255,.13); border-bottom:0; border-radius:24px 24px 0 0; box-shadow:0 -12px 42px rgba(0,0,0,.28); backdrop-filter:blur(20px); padding-bottom:env(safe-area-inset-bottom); transition:max-height .28s cubic-bezier(.2,.8,.2,1); }
-  #pfRunMapSheet.is-collapsed { max-height:178px; }
-  #pfRunSheetHandle { flex:0 0 auto; width:100%; border:0; background:transparent; color:#fff; padding:10px 16px 8px; display:flex; flex-direction:column; align-items:center; gap:8px; touch-action:pan-y; cursor:grab; }
-  #pfRunSheetHandle .pf-sheet-grip { width:42px; height:5px; border-radius:9px; background:#858894; }
-  #pfRunSheetHandle .pf-sheet-hint { width:100%; display:flex; align-items:center; justify-content:space-between; font-size:.72rem; font-weight:850; letter-spacing:.02em; }
-  #pfRunSheetContent { overflow-y:auto; overscroll-behavior:contain; padding:0 14px 14px; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; }
-  #pfRunSheetContent .route-compact-stats { order:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-  #pfRunSheetContent .route-compact-stats > div { min-width:0; padding:8px 9px; border-radius:12px; background:rgba(255,255,255,.075); display:flex; flex-direction:column; gap:3px; }
-  #pfRunSheetContent .route-compact-stats span { color:#aeb5c2; font-size:.58rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
-  #pfRunSheetContent .route-compact-stats strong { color:#fff; font-size:.95rem; font-weight:900; font-variant-numeric:tabular-nums; }
-  #pfRunSheetContent .route-legend { display:none; }
-  #pfRunSheetContent #runningSplitContainer { display:contents !important; }
-  #pfRunMapSheet .workout-summary-card { order:1; margin:0 !important; padding:10px 12px !important; background:transparent !important; border:0 !important; box-shadow:none !important; gap:8px !important; }
-  #pfRunMapSheet .workout-summary-card .summary-top { margin:0; }
-  #pfRunMapSheet .workout-summary-card .summary-title { color:#fff; }
-  #pfRunMapSheet .workout-summary-card .summary-sub { color:#aeb5c2; }
-  #pfRunMapSheet .workout-summary-card .ex-note { display:none !important; }
-  #pfRunMapSheet .run-tank-wrapper { max-width:100% !important; }
-  #pfRunMapSheet .run-tank-glass { height:clamp(90px,14vh,126px) !important; border-radius:16px !important; }
-  #pfRunMapSheet .run-timer-digits { font-size:clamp(2.1rem,7vh,3rem) !important; }
-  #pfRunMapSheet .run-stats-strip { gap:6px !important; }
-  #pfRunMapSheet .run-stat-box { padding:7px 5px !important; background:rgba(255,255,255,.075) !important; border-color:rgba(255,255,255,.1) !important; }
-  #pfRunMapSheet .run-stat-box > div:first-child { color:#fff !important; }
-  #pfRunMapSheet .run-stat-box > div:last-child { color:#aeb5c2 !important; }
-  #pfRunMapSheet .run-controls { gap:8px !important; }
-  #pfRunMapSheet .run-ctrl-btn { min-height:46px !important; border-radius:13px !important; }
-  #pfRunMapSheet .run-drawer { order:2; margin:0 2px !important; }
-  #pfRunMapSheet .finish-workout-btn { order:3; margin:0 2px 3px !important; min-height:44px; }
-  #pfRunMapSheet.is-collapsed #pfRunSheetContent { overflow:hidden; }
-  #pfRunMapSheet.is-collapsed .route-compact-stats { display:none !important; }
-  #pfRunMapSheet.is-collapsed .workout-summary-card { padding:0 12px 8px !important; }
-  #pfRunMapSheet.is-collapsed .workout-summary-card .summary-sub,
-  #pfRunMapSheet.is-collapsed .workout-summary-card .day-pills-inline,
-  #pfRunMapSheet.is-collapsed .workout-summary-card .icon-sq,
-  #pfRunMapSheet.is-collapsed .run-next-phase,
-  #pfRunMapSheet.is-collapsed .run-tank-ticks,
-  #pfRunMapSheet.is-collapsed .run-stats-strip,
-  #pfRunMapSheet.is-collapsed .run-controls .run-ctrl-sec,
-  #pfRunMapSheet.is-collapsed .run-drawer,
-  #pfRunMapSheet.is-collapsed .finish-workout-btn { display:none !important; }
-  #pfRunMapSheet.is-collapsed .run-tank-wrapper { max-width:100% !important; }
-  #pfRunMapSheet.is-collapsed .run-tank-glass { height:54px !important; min-height:54px !important; border-radius:12px !important; }
-  #pfRunMapSheet.is-collapsed .run-timer-digits { font-size:1.65rem !important; }
-  #pfRunMapSheet.is-collapsed .run-phase-label { font-size:.58rem !important; }
-  #pfRunMapSheet.is-collapsed .run-controls { display:flex !important; margin-top:5px; }
-  #pfRunMapSheet.is-collapsed .run-controls .run-ctrl-pri { min-height:42px !important; width:100%; }
-  #pfRunMapSheet.is-collapsed .summary-top { min-height:24px; }
-  @media (min-width:700px) { #pfRunMapSheet { left:50%; right:auto; width:min(560px,100%); transform:translateX(-50%); } }
-  @media (max-height:650px) { #pfRunMapSheet { max-height:84dvh; } #pfRunMapSheet.is-collapsed { max-height:158px; } #pfRunMapSheet .run-tank-glass { height:78px !important; } }
-  @media (prefers-reduced-motion:reduce) { #pfRunMapSheet { transition:none; } }
-</style>
-
-
-<style id="pulsefit-v87-map-navigation-fix">
-  body.pf-run-map-mode { overflow:hidden !important; }
-  body.pf-run-map-mode > header, body.pf-run-map-mode > nav, body.pf-run-map-mode .bottom-nav, body.pf-run-map-mode .fixed-ex-dock { display:none !important; }
-  #pfRunMapExperience { display:none; position:fixed; inset:0; z-index:9990; overflow:hidden; background:#111820; isolation:isolate; }
-  body.pf-run-map-mode #pfRunMapExperience { display:block; }
-  #pfRunMapStage { position:absolute; inset:0; background:#dce5e2; }
-  #pfRunMapStage .route-map-shell { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; min-height:100% !important; border:0 !important; border-radius:0 !important; }
-  #pfRunMapStage #pulseRouteMap { width:100%; height:100%; }
-  #pfRunMapStage .leaflet-control-zoom { margin-top:calc(env(safe-area-inset-top) + 124px) !important; }
-  #pfRunMapTop { position:absolute; z-index:700; top:calc(env(safe-area-inset-top) + 10px); left:12px; right:12px; display:flex; align-items:center; justify-content:flex-end; pointer-events:none; }
-  #pfRunMapTop > * { pointer-events:auto; }
-  #pfRunMapTop .route-compact-head { position:absolute; left:0; right:54px; display:flex; align-items:center; gap:8px; }
-  #pfRunMapTop .route-compact-head > strong { display:none; }
-  #pfRunMapTop .route-gps-pill { background:rgba(15,20,28,.88); color:#fff; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(12px); box-shadow:0 4px 18px #0003; }
-  #pfRunMapTop .pf-map-center { width:42px; height:42px; border:0; border-radius:50%; background:rgba(15,20,28,.9); color:#fff; font-size:20px; box-shadow:0 4px 18px #0004; }
-  #pfRunMapWorkoutNav { position:absolute; z-index:710; top:calc(env(safe-area-inset-top) + 60px); left:10px; right:10px; display:flex; flex-direction:column; gap:6px; max-height:90px; overflow:hidden; pointer-events:auto; }
-  #pfRunMapWorkoutNav #programStrip { display:flex !important; flex:0 0 auto; min-height:0; margin:0 !important; padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
-  #pfRunMapWorkoutNav #splitTabsRow { display:flex !important; flex:0 0 auto; gap:7px; overflow-x:auto; overflow-y:hidden; padding:3px 2px 7px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  #pfRunMapWorkoutNav #splitTabsRow::-webkit-scrollbar { display:none; }
-  #pfRunMapWorkoutNav .split-chip { flex:0 0 auto; white-space:nowrap; min-height:34px; padding:7px 12px; border-radius:999px; background:rgba(15,20,28,.88) !important; color:#fff !important; border:1px solid rgba(255,255,255,.25) !important; box-shadow:0 3px 12px #0002; font-size:.7rem; }
-  #pfRunMapWorkoutNav .split-chip.active { background:var(--accent) !important; color:#071018 !important; border-color:var(--accent) !important; }
-  #pfRunMapSheet { position:absolute; z-index:800; left:0; right:0; bottom:0; max-height:min(78dvh,720px); display:flex; flex-direction:column; overflow:hidden; color:#f8fafc; background:rgba(18,20,27,.96); border:1px solid rgba(255,255,255,.13); border-bottom:0; border-radius:24px 24px 0 0; box-shadow:0 -12px 42px rgba(0,0,0,.28); backdrop-filter:blur(20px); padding-bottom:env(safe-area-inset-bottom); transition:max-height .28s cubic-bezier(.2,.8,.2,1); }
-  #pfRunMapSheet.is-collapsed { max-height:178px; }
-  #pfRunSheetHandle { flex:0 0 auto; width:100%; border:0; background:transparent; color:#fff; padding:10px 16px 8px; display:flex; flex-direction:column; align-items:center; gap:8px; touch-action:pan-y; cursor:grab; }
-  #pfRunSheetHandle .pf-sheet-grip { width:42px; height:5px; border-radius:9px; background:#858894; }
-  #pfRunSheetHandle .pf-sheet-hint { width:100%; display:flex; align-items:center; justify-content:space-between; font-size:.72rem; font-weight:850; }
-  #pfRunSheetContent { overflow-y:auto; overscroll-behavior:contain; padding:0 14px 14px; display:flex; flex-direction:column; gap:10px; }
-  #pfRunSheetContent .route-compact-stats { order:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-  #pfRunSheetContent .route-compact-stats > div { min-width:0; padding:8px 9px; border-radius:12px; background:rgba(255,255,255,.075); display:flex; flex-direction:column; gap:3px; }
-  #pfRunSheetContent .route-compact-stats span { color:#aeb5c2; font-size:.58rem; font-weight:800; text-transform:uppercase; }
-  #pfRunSheetContent .route-compact-stats strong { color:#fff; font-size:.95rem; font-weight:900; font-variant-numeric:tabular-nums; }
-  #pfRunSheetContent .route-legend { display:none; }
-  #pfRunMapSheet .workout-summary-card { order:1; margin:0 !important; padding:10px 12px !important; background:transparent !important; border:0 !important; box-shadow:none !important; gap:8px !important; }
-  #pfRunMapSheet .workout-summary-card .summary-title { color:#fff; }
-  #pfRunMapSheet .workout-summary-card .summary-sub { color:#aeb5c2; }
-  #pfRunMapSheet .workout-summary-card .ex-note { display:none !important; }
-  #pfRunMapSheet .run-tank-wrapper { max-width:100% !important; }
-  #pfRunMapSheet .run-tank-glass { height:clamp(90px,14vh,126px) !important; border-radius:16px !important; }
-  #pfRunMapSheet .run-timer-digits { font-size:clamp(2.1rem,7vh,3rem) !important; }
-  #pfRunMapSheet .run-stats-strip { gap:6px !important; }
-  #pfRunMapSheet .run-stat-box { padding:7px 5px !important; background:rgba(255,255,255,.075) !important; border-color:rgba(255,255,255,.1) !important; }
-  #pfRunMapSheet .run-stat-box > div:first-child { color:#fff !important; }
-  #pfRunMapSheet .run-stat-box > div:last-child { color:#aeb5c2 !important; }
-  #pfRunMapSheet .run-controls { gap:8px !important; }
-  #pfRunMapSheet .run-ctrl-btn { min-height:46px !important; border-radius:13px !important; }
-  #pfRunMapSheet .run-drawer { order:2; margin:0 2px !important; }
-  #pfRunMapSheet .finish-workout-btn { order:3; margin:0 2px 3px !important; min-height:44px; }
-  #pfRunMapSheet.is-collapsed #pfRunSheetContent { overflow:hidden; }
-  #pfRunMapSheet.is-collapsed .route-compact-stats,
-  #pfRunMapSheet.is-collapsed .workout-summary-card .summary-sub,
-  #pfRunMapSheet.is-collapsed .workout-summary-card .day-pills-inline,
-  #pfRunMapSheet.is-collapsed .workout-summary-card .icon-sq,
-  #pfRunMapSheet.is-collapsed .run-next-phase,
-  #pfRunMapSheet.is-collapsed .run-tank-ticks,
-  #pfRunMapSheet.is-collapsed .run-stats-strip,
-  #pfRunMapSheet.is-collapsed .run-controls .run-ctrl-sec,
-  #pfRunMapSheet.is-collapsed .run-drawer,
-  #pfRunMapSheet.is-collapsed .finish-workout-btn { display:none !important; }
-  #pfRunMapSheet.is-collapsed .workout-summary-card { padding:0 12px 8px !important; }
-  #pfRunMapSheet.is-collapsed .run-tank-glass { height:54px !important; min-height:54px !important; border-radius:12px !important; }
-  #pfRunMapSheet.is-collapsed .run-timer-digits { font-size:1.65rem !important; }
-  #pfRunMapSheet.is-collapsed .run-phase-label { font-size:.58rem !important; }
-  #pfRunMapSheet.is-collapsed .run-controls { display:flex !important; margin-top:5px; }
-  #pfRunMapSheet.is-collapsed .run-controls .run-ctrl-pri { min-height:42px !important; width:100%; }
-  @media(max-width:390px){#pfRunMapWorkoutNav{top:calc(env(safe-area-inset-top) + 56px)}#pfRunMapWorkoutNav .split-chip{font-size:.64rem;padding:6px 10px}}
-  @media(min-width:700px){#pfRunMapSheet{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%)}}
-</style>
+<style id="pf-nav5">@media(max-width:380px){.nav-btn{font-size:.58rem!important;padding-left:1px!important;padding-right:1px!important}.nav-icon{font-size:1.08rem!important}}</style>
 
 </head>
 <body>
@@ -4346,26 +4109,6 @@ textarea { min-height: 92px; line-height: 1.45; }
         <button type="button" class="btn-block btn-ghost" id="bigResetBtn">↺ Zerar Timer</button>
       </div>
     </div></section>
-
-    <!-- Template do mapa: montado somente dentro do cartão de corrida. -->
-    <!-- Mapa compacto: aparece somente dentro da ficha de corrida. Os controles e o cronômetro são os da própria corrida. -->
-    <template id="routePanelTemplate">
-      <div class="route-compact-head">
-        <strong>Mapa ao vivo</strong>
-        <button type="button" id="pfWakePill" class="pf-wake-pill">☾ Manter tela</button>
-        <div class="route-gps-pill" id="routeGpsStatus"><span class="route-status-dot"></span> GPS desligado</div>
-      </div>
-      <div class="route-map-shell">
-        <div id="pulseRouteMap" role="application" aria-label="Mapa do percurso"></div>
-        <div class="route-map-overlay" id="routeMapHint">Toque em Iniciar para registrar seu percurso.</div>
-      </div>
-      <div class="route-compact-stats">
-        <div><span>Distância GPS</span><strong id="routeDistance">0,00 <small>km</small></strong></div>
-        <div><span>Ritmo médio</span><strong id="routePace">--:-- <small>/km</small></strong></div>
-        <div><span>Atividade</span><strong id="routeMotionStatus">Aguardando</strong></div>
-      </div>
-      <div class="route-legend" aria-label="Legenda do percurso"><span><i style="background:#16a34a"></i>Corrida</span><span><i style="background:#0ea5e9"></i>Caminhada</span><span><i style="background:#f59e0b"></i>Parado</span><span><i style="background:#ef4444"></i>Tiro</span></div>
-    </template>
 
   </main>
 
@@ -6151,7 +5894,6 @@ textarea { min-height: 92px; line-height: 1.45; }
         } else {
           runState.isRunning = false;
           runState.isFinished = true;
-          if (window.pfRouteFinish) window.pfRouteFinish();
           runState.stepEndTime = null;
           runState.remainingSec = 0;
           clearInterval(runState.intervalId);
@@ -6177,8 +5919,6 @@ textarea { min-height: 92px; line-height: 1.45; }
       }
 
       if (runState.isRunning) {
-        if (window.pfRoutePause) window.pfRoutePause();
-        if (window.pfRouteSetPhase) window.pfRouteSetPhase('paused', 'Pausado');
         runState.leftMs = Math.max(1, runState.stepEndTime - Date.now());
         runState.remainingSec = Math.ceil(runState.leftMs / 1000);
         runState.isRunning = false;
@@ -6189,9 +5929,6 @@ textarea { min-height: 92px; line-height: 1.45; }
         renderRunSplitView(split);
       } else {
         const activeRunStep = steps[runState.stepIndex] || {};
-        if (window.pfRouteAttachRunMap) window.pfRouteAttachRunMap();
-        if (window.pfRouteStart) window.pfRouteStart();
-        if (window.pfRouteSetPhase) window.pfRouteSetPhase(activeRunStep.type || 'work', activeRunStep.name || 'Corrida');
         ensureAudioCtx();
         startAudioKeepAlive();
         requestNotificationPermissionIfNeeded();
@@ -6216,7 +5953,6 @@ textarea { min-height: 92px; line-height: 1.45; }
       const split = getActiveSplit();
       if (!split || split.type !== 'run') return;
       const steps = split.runConfig?.steps || [];
-      if (window.pfRouteFinish) window.pfRouteFinish();
       clearInterval(runState.intervalId);
       clearScheduledAlarms('run');
       runState.leftMs = null;
@@ -6225,7 +5961,6 @@ textarea { min-height: 92px; line-height: 1.45; }
       runState.stepIndex = 0;
       runState.stepEndTime = null;
       runState.remainingSec = steps[0]?.duration || 0;
-      if (window.pfRouteSetPhase) window.pfRouteSetPhase('ready', 'Aguardando início');
       stopAudioKeepAlive();
       renderRunSplitView(split);
       pfAnimateTankRefill('run');
@@ -6244,7 +5979,6 @@ textarea { min-height: 92px; line-height: 1.45; }
           scheduleBackgroundAlarm(runState.remainingSec);
         }
         cueRunPhaseChange(steps[runState.stepIndex].type);
-        if (window.pfRouteSetPhase) window.pfRouteSetPhase(steps[runState.stepIndex].type, steps[runState.stepIndex].name);
         renderRunSplitView(split);
       } else {
         runState.isRunning = false;
@@ -6400,7 +6134,6 @@ textarea { min-height: 92px; line-height: 1.45; }
         return;
       }
 
-      if (window.pfRunMapSheet) window.pfRunMapSheet.restore();
       runContainer.dataset.runSplitId = split.id;
       runContainer.innerHTML = `
         <div class="workout-summary-card">
@@ -6463,7 +6196,7 @@ textarea { min-height: 92px; line-height: 1.45; }
             <button type="button" id="runStartPauseBtn" class="run-ctrl-btn run-ctrl-pri" style="background:${phaseColor};" onclick="toggleRunStartPause()">${startBtnText}</button>
             <button type="button" class="run-ctrl-btn run-ctrl-sec" onclick="skipRunStep()">Pular ⏭</button>
           </div>
-          <div id="pulseRunMapMount"></div>
+          <div class="pf-wake-row"><button type="button" id="pfWakePill" class="pf-wake-pill">☾ Manter tela</button></div>
         </div>
 
         <div id="runDrawer" class="run-drawer ${runState.drawerOpen ? 'open' : ''}">
@@ -6478,6 +6211,7 @@ textarea { min-height: 92px; line-height: 1.45; }
           ${finishBtnLabel}
         </button>
       `;
+      pfWakeRender();
     }
 
     function getWeightSummary(setLogs) {
@@ -6925,7 +6659,6 @@ textarea { min-height: 92px; line-height: 1.45; }
     };
 
     window.finishCurrentWorkout = function() {
-      if (window.pfRouteFinish) window.pfRouteFinish();
       releaseWakeLock();
       const prog = getActiveProgram();
       const split = getActiveSplit();
@@ -7618,7 +7351,6 @@ textarea { min-height: 92px; line-height: 1.45; }
 
       saveData();
       closeModal('splitModal');
-      if (window.pfRunMapSheet) window.pfRunMapSheet.restore();
       delete document.getElementById('runningSplitContainer').dataset.runSplitId;
       renderProgramsManager();
       renderWorkoutView();
@@ -9908,11 +9640,11 @@ ${promptMeals}`);
   const TM_TYPES=[['a','Aquecimento'],['w','Trabalho'],['r','Descanso'],['s','Tiro / Sprint'],['f','Corrida forte'],['m','Corrida moderada'],['t','Trote'],['c','Caminhada'],['ra','Recup. ativa'],['h','Subida / Rampa'],['e','Exercício'],['d','Desaquecimento']];
   let Q=null,D=null;
   function beep(long){if(typeof soundEnabled!=='undefined'&&!soundEnabled)return;try{navigator.vibrate&&navigator.vibrate(long?[200,100,200]:120);const c=window.__tmAC||(window.__tmAC=new(window.AudioContext||window.webkitAudioContext)());c.resume&&c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=long?660:880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(long?.6:.18))}catch(e){}}
-  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();if(window.pfRouteSetPhase)window.pfRouteSetPhase(steps[0][2],steps[0][0]);pfCue(steps[0][2],steps[0][0])}
+  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();;pfCue(steps[0][2],steps[0][0])}
   function tick(){if(!Q||Q.p)return;if(Date.now()>=Q.end){advance();return}const l=Math.ceil((Q.end-Date.now())/1e3);if(l<=3&&l>0&&l!==Q.left)beep();if(l!==Q.left){Q.left=l;draw()}}
-  function advance(){const now=Date.now();while(Q.end<=now){if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.end+=Q.steps[Q.i][1]*1e3}Q.left=Math.ceil((Q.end-now)/1e3);draw();if(window.pfRouteSetPhase)window.pfRouteSetPhase(Q.steps[Q.i][2],Q.steps[Q.i][0]);pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();if(window.pfRouteSetPhase)window.pfRouteSetPhase(Q.steps[Q.i][2],Q.steps[Q.i][0]);pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function stop(){if(Q){clearInterval(Q.iv);Q=null}if(window.pfRouteSetPhase)window.pfRouteSetPhase('ready','Cronômetro parado');ov.style.display='none'}
+  function advance(){const now=Date.now();while(Q.end<=now){if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.end+=Q.steps[Q.i][1]*1e3}Q.left=Math.ceil((Q.end-now)/1e3);draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
+  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
+  function stop(){if(Q){clearInterval(Q.iv);Q=null}ov.style.display='none'}
   function draw(){const c=Q.steps[Q.i],nx=Q.steps[Q.i+1],done=Q.steps.slice(0,Q.i).reduce((a,s)=>a+s[1],0)+(c[1]-Q.left);
     ov.style.display='flex';ov.dataset.k=c[2]||'w';
     let liq=ov.querySelector('.pf-ov-liquid');
@@ -9924,7 +9656,7 @@ ${promptMeals}`);
     body.innerHTML=`<div style="width:100%"><div class=t1>${E(Q.title)} · etapa ${Q.i+1}/${Q.steps.length}</div></div>
     <div class=mid><div class=lb>${E(c[0])}</div><div class=n>${fm(Q.left)}</div>${nx?`<div class=nx>Próximo: ${E(nx[0])} · ${fm(nx[1])}</div>`:'<div class=nx>Última etapa</div>'}${Q.p?'<div class=nx style="font-weight:800">PAUSADO</div>':''}</div>
     <div style="display:flex;flex-direction:column;align-items:center"><div class=t1>Restante ${fm(Q.total-done)}</div><div class=oc><button onclick="tmPause()" aria-label="Pausar">${Q.p?'▶':'⏸'}</button><button onclick="tmNext()" aria-label="Pular">⏭</button><button onclick="tmStop()" aria-label="Parar">✕</button></div></div>`}
-  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;if(window.pfRouteSetPhase)window.pfRouteSetPhase(Q.steps[Q.i][2],Q.steps[Q.i][0])}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;if(window.pfRouteSetPhase)window.pfRouteSetPhase('paused','Pausado')}draw()};
+  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;}draw()};
   window.tmNext=()=>next();window.tmStop=()=>stop();
   document.addEventListener('visibilitychange',()=>{if(Q&&!Q.p&&document.visibilityState=='visible')tick()});
   window.tmRun=id=>{const t=TM.find(x=>x.id==id),f=flat(t);if(t.pre>0)f.unshift(['Preparar',+t.pre,'p']);start(t.n,f)};
@@ -10761,7 +10493,7 @@ pfApplySplitColor();
 
 
     </script>
-<style id="pf-v88">#pfRunMapSheet.is-collapsed{max-height:248px}body.pf-run-map-mode #pfRunMapStage .route-map-overlay{top:calc(env(safe-area-inset-top) + 160px);z-index:600}body.pf-run-map-mode .modal-backdrop{z-index:10000}body.pf-run-map-mode .toast-container{z-index:10001}#pfRunMapTop .pf-map-exit{margin-left:8px;flex:none}#pfRunMapTop .route-compact-head{right:108px}</style>
+<style id="pf-v88"></style>
 <style id="pf-v89">
 /* Barra de descanso compacta */
 body.has-rest-bar .rest-bar{min-height:58px;padding:6px 14px}
@@ -10781,7 +10513,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @media (max-height:720px){.exercise-stage .sets-rows[data-n="6"]{gap:1px}}
 @media (max-width:359px){.exercise-stage .sets-rows .step-mini-btn{width:20px;min-width:20px}.sets-table-header,.exercise-stage .sets-rows .set-log-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 32px 30px;column-gap:3px}}
 </style>
-<style id="pf-v90">.pf-wake-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;padding:6px 10px;font-size:.68rem;font-weight:800;border:1px solid rgba(255,255,255,.18);background:rgba(15,20,28,.88);color:#fff;cursor:pointer}.pf-wake-pill.on{background:#facc15;color:#111;border-color:#facc15}.pf-wake-pill.warn{background:#b91c1c;border-color:#ef4444}</style>
+<style id="pf-v90">.pf-wake-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;padding:6px 10px;font-size:.68rem;font-weight:800;border:1px solid rgba(255,255,255,.18);background:rgba(15,20,28,.88);color:#fff;cursor:pointer}.pf-wake-pill.on{background:#facc15;color:#111;border-color:#facc15}.pf-wake-pill.warn{background:#b91c1c;border-color:#ef4444}.pf-wake-row{display:flex;justify-content:center;margin-top:8px}</style>
 <style id="pf-motion">
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.22,1,.36,1); }
@@ -10879,80 +10611,8 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     const byName = [[/caminh/,'c'],[/trote/,'t'],[/moderad/,'m'],[/tiro|sprint/,'s'],[/forte/,'f'],[/subida|rampa/,'h']].find(x => x[0].test(n));
     const byType = { warmup: 'a', work: 's', rest: 'ra', cooldown: 'd' };
     const routeKind = byName ? byName[1] : (type === 'warmup' ? 'a' : type === 'cooldown' ? 'd' : type === 'rest' ? 'ra' : 's');
-    if (window.pfRouteSetPhase) window.pfRouteSetPhase(routeKind, step.name || type);
     pfCue(type === 'warmup' || type === 'cooldown' ? byType[type] : (byName ? byName[1] : byType[type]), step.name);
   };
-})();
-</script>
-
-<script id="pulsefit-routes-script">
-(function(){
-  'use strict';
-  const $=id=>document.getElementById(id);
-  const STORE='pulsefit_routes_v2';
-  const state={mode:'idle',watchId:null,tick:null,startedAt:0,elapsedBefore:0,distance:0,points:[],saved:[],map:null,leafletLoading:null,lineLayers:[],marker:null,accuracy:null,currentPhase:{key:'ready',label:'Aguardando início'},lastMotion:'',follow:true};
-  const COLORS={running:'#16a34a',walking:'#0ea5e9',stopped:'#f59e0b',warmup:'#8b5cf6',rest:'#f59e0b',sprint:'#ef4444',cooldown:'#64748b',other:'#64748b'};
-  const PHASES={a:['warmup','Aquecimento'],w:['running','Trabalho'],s:['sprint','Tiro / Sprint'],f:['sprint','Corrida forte'],m:['running','Corrida moderada'],t:['running','Trote'],c:['walking','Caminhada'],r:['rest','Descanso'],ra:['walking','Recuperação ativa'],h:['running','Subida / Rampa'],e:['other','Exercício'],d:['cooldown','Desaquecimento'],warmup:['warmup','Aquecimento'],work:['running','Trabalho'],rest:['rest','Descanso'],cooldown:['cooldown','Desaquecimento'],paused:['stopped','Pausado'],ready:['other','Aguardando início']};
-  const fmtDistance=m=>(m/1000).toFixed(2).replace('.',',');
-  const fmtTime=ms=>{const n=Math.max(0,Math.floor(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
-  const haversine=(a,b)=>{const R=6371000,to=x=>x*Math.PI/180,dLat=to(b.lat-a.lat),dLng=to(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(to(a.lat))*Math.cos(to(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
-  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function readSaved(){try{let raw=localStorage.getItem(STORE);if(!raw){raw=localStorage.getItem('pulsefit_routes_v1');if(raw)localStorage.setItem(STORE,raw);}return JSON.parse(raw||'[]').filter(r=>r&&Array.isArray(r.points));}catch(e){return [];}}
-  function writeSaved(){try{localStorage.setItem(STORE,JSON.stringify(state.saved));}catch(e){hint('Não foi possível salvar o histórico. O armazenamento do navegador pode estar cheio.',false);}}
-  function setStatus(label,kind=''){const el=$('routeGpsStatus');if(el){el.innerHTML='<span class="route-status-dot"></span> '+escapeHtml(label);el.className='route-gps-pill '+(kind==='live'?'is-live':kind==='paused'?'is-paused':'');}}
-  function hint(msg,ok=false){const el=$('routeMapHint');if(el){el.textContent=msg;el.classList.remove('is-hidden');}const h=$('routeGpsHint');if(h)h.textContent=msg;}
-  function currentElapsed(){return state.elapsedBefore+(state.mode==='recording'?Date.now()-state.startedAt:0);}
-  function updateStats(){const d=$('routeDistance'),t=$('routeDuration'),p=$('routePace'),km=state.distance/1000,sec=currentElapsed()/1000;if(d)d.innerHTML=fmtDistance(state.distance)+' <small>km</small>';if(t)t.textContent=fmtTime(currentElapsed());if(p)p.innerHTML=km>=.02&&sec>0?fmtTime(sec/km*1000)+' <small>/km</small>':'--:-- <small>/km</small>';const m=$('routeMotionStatus');if(m)m.textContent=state.lastMotion||state.currentPhase.label;}
-  function setControls(){const a=$('routeStartBtn'),b=$('routePauseBtn'),c=$('routeStopBtn');if(a){a.disabled=state.mode==='recording';a.textContent=state.mode==='paused'?'▶ Retomar GPS':'▶ Iniciar GPS';}if(b)b.disabled=state.mode!=='recording';if(c)c.disabled=state.mode==='idle';}
-  function loadLeaflet(){if(window.L)return Promise.resolve();if(state.leafletLoading)return state.leafletLoading;state.leafletLoading=new Promise((resolve,reject)=>{if(!document.querySelector('link[data-pf-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';l.dataset.pfLeaflet='1';document.head.appendChild(l);}const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=resolve;sc.onerror=()=>{sc.remove();state.leafletLoading=null;reject(new Error('Não foi possível carregar o mapa. Verifique a conexão.'));};document.head.appendChild(sc);});return state.leafletLoading;}
-  async function ensureMap(){await loadLeaflet();const mapEl=$('pulseRouteMap');if(!mapEl)return;if(state.map){setTimeout(()=>state.map.invalidateSize(),100);return;}state.map=L.map(mapEl,{zoomControl:true,preferCanvas:true}).setView([-14.235,-51.9253],4);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',updateWhenIdle:true,keepBuffer:2}).addTo(state.map);setTimeout(()=>state.map&&state.map.invalidateSize(),180);drawPoints(state.points,false);}
-  function clearMap(){if(!state.map)return;state.lineLayers.forEach(l=>state.map.removeLayer(l));state.lineLayers=[];if(state.marker){state.map.removeLayer(state.marker);state.marker=null;}if(state.accuracy){state.map.removeLayer(state.accuracy);state.accuracy=null;}}
-  function drawPoints(points,fit=false){if(!state.map)return;state.lineLayers.forEach(l=>state.map.removeLayer(l));state.lineLayers=[];let group=[];for(let i=0;i<points.length;i++){const pt=points[i],key=pt.status||'running';if(!group.length||group[group.length-1].key!==key)group.push({key,pts:[]});group[group.length-1].pts.push([pt.lat,pt.lng]);}group.forEach(g=>{if(g.pts.length>1){const kind=PHASES[g.key]?.[0]||g.key;const color=COLORS[kind]||COLORS.other;state.lineLayers.push(L.polyline(g.pts,{color,weight:5,opacity:.94,lineCap:'round',lineJoin:'round'}).addTo(state.map));}});if(points.length){const last=points[points.length-1];if(state.marker)state.marker.setLatLng([last.lat,last.lng]);else state.marker=L.circleMarker([last.lat,last.lng],{radius:7,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1}).addTo(state.map);if(fit){const all=points.map(p=>[p.lat,p.lng]);if(all.length>1)state.map.fitBounds(L.latLngBounds(all).pad(.18));else state.map.setView(all[0],17);}}}
-  function inferMotion(point,prev){if(state.currentPhase.key==='paused')return 'stopped';if(!prev)return state.currentPhase.key==='ready'?'other':state.currentPhase.key;const dt=Math.max(.5,(point.at-prev.at)/1000),speed=haversine(prev,point)/dt;if(speed<0.55)return 'stopped';if(state.currentPhase.key==='c'||state.currentPhase.key==='walking'||state.currentPhase.key==='ra')return 'walking';if(state.currentPhase.key==='r'||state.currentPhase.key==='rest')return 'stopped';if(speed<2.15)return 'walking';return state.currentPhase.key==='s'||state.currentPhase.key==='f'?'sprint':'running';}
-  function addPosition(pos){if(state.mode!=='recording')return;const c=pos.coords,point={lat:c.latitude,lng:c.longitude,at:pos.timestamp||Date.now(),accuracy:c.accuracy||999};if(!Number.isFinite(point.lat)||!Number.isFinite(point.lng)||point.accuracy>100)return;const prev=state.points[state.points.length-1];if(prev){const d=haversine(prev,point),dt=Math.max(.5,(point.at-prev.at)/1000),speed=d/dt;if(d<2.5){if(dt>=4){point.status='stopped';state.lastMotion='Parado';state.points.push(point);if(state.map)drawPoints(state.points,false);updateStats();}return;}if(speed>12)return;state.distance+=d;}point.status=inferMotion(point,prev);state.lastMotion=({running:'Correndo',sprint:'Correndo forte',walking:'Caminhando',stopped:'Parado',warmup:'Aquecimento',rest:'Descanso',cooldown:'Desaquecimento',other:'Em atividade'})[point.status]||state.currentPhase.label;state.points.push(point);if(state.map){drawPoints(state.points,false);if(state.points.length===1)state.map.setView([point.lat,point.lng],17);}hint('GPS ativo • precisão '+Math.round(point.accuracy)+' m',true);updateStats();}
-  function geoError(err){const msg=err.code===1?'Permissão de localização negada. Autorize o GPS nas configurações do navegador.':err.code===2?'Sinal de localização indisponível. Verifique a localização do celular.':'A localização demorou demais. O PulseFit continuará disponível para tentar novamente.';stopWatch();clearInterval(state.tick);if(state.mode==='recording')state.elapsedBefore+=Date.now()-state.startedAt;if(state.points.length){state.mode='paused';setStatus('Percurso pausado','paused');}else{state.mode='idle';setStatus('GPS indisponível');}updateStats();setControls();hint(msg,false);}
-  function startWatch(){if(!navigator.geolocation){geoError({code:2});return;}if(!window.isSecureContext&&location.hostname!=='localhost'){hint('O GPS exige HTTPS ou localhost.',false);state.mode='idle';setControls();return;}state.watchId=navigator.geolocation.watchPosition(addPosition,geoError,{enableHighAccuracy:true,maximumAge:1000,timeout:60000});}
-  function startClock(){clearInterval(state.tick);state.tick=setInterval(updateStats,250);}
-  function stopWatch(){if(state.watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}}
-  async function start(){ensureMap().catch(e=>hint('Mapa indisponível no momento; o GPS continuará tentando registrar o percurso. '+e.message,false));if(state.mode==='paused'){state.mode='recording';state.startedAt=Date.now();startWatch();startClock();setStatus('GPS gravando','live');setControls();return;}if(!navigator.geolocation){hint('Este navegador não oferece geolocalização.',false);return;}if(!window.isSecureContext&&location.hostname!=='localhost'){hint('Para usar GPS, abra o PulseFit por HTTPS.',false);return;}state.points=[];state.distance=0;state.elapsedBefore=0;state.startedAt=Date.now();state.mode='recording';state.lastMotion='Aguardando movimento';clearMap();updateStats();setControls();setStatus('Solicitando GPS','live');hint('Aguardando sinal GPS…',false);startWatch();startClock();try{if(typeof requestWakeLock==='function')requestWakeLock(true);}catch(e){}}
-  function pause(){if(state.mode!=='recording')return;state.elapsedBefore+=Date.now()-state.startedAt;state.mode='paused';state.currentPhase={key:'paused',label:'Pausado'};stopWatch();clearInterval(state.tick);updateStats();setStatus('GPS pausado','paused');hint('Percurso pausado. Retome quando quiser.',false);setControls();}
-  function finish(){if(state.mode==='idle')return;if(state.mode==='recording')state.elapsedBefore+=Date.now()-state.startedAt;stopWatch();clearInterval(state.tick);state.mode='idle';updateStats();setStatus('GPS finalizado');setControls();if(state.points.length<2||state.distance<10){hint('Percurso muito curto para salvar. O registro foi descartado.',false);return;}const route={id:'gps_'+Date.now(),name:'Corrida '+new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),date:new Date().toISOString(),distance:state.distance,duration:state.elapsedBefore,points:state.points};state.saved.unshift(route);state.saved=state.saved.slice(0,30);writeSaved();renderHistory();hint('Percurso salvo neste dispositivo.',true);}
-  function renderHistory(){const box=$('routeHistoryList');if(!box)return;const count=$('routeHistoryCount');if(count)count.textContent=state.saved.length+' '+(state.saved.length===1?'atividade':'atividades');if(!state.saved.length){box.innerHTML='<div class="route-empty">Seus percursos registrados aparecerão aqui.</div>';return;}box.innerHTML=state.saved.map(r=>`<div class="route-history-item"><div class="route-history-main" data-route-open="${escapeHtml(r.id)}"><div class="route-history-title">${escapeHtml(r.name||'Percurso')}</div><div class="route-history-meta">${new Date(r.date).toLocaleDateString('pt-BR')} · ${fmtDistance(r.distance)} km · ${fmtTime(r.duration)}</div></div><div class="route-history-actions"><button type="button" data-route-open="${escapeHtml(r.id)}">Ver</button><button type="button" data-route-delete="${escapeHtml(r.id)}" aria-label="Excluir percurso">✕</button></div></div>`).join('');}
-  function showRoute(id){const r=state.saved.find(x=>x.id===id);if(!r||!state.map)return;state.points=r.points||[];state.distance=r.distance||0;state.elapsedBefore=r.duration||0;state.mode='idle';stopWatch();clearInterval(state.tick);clearMap();drawPoints(state.points,true);updateStats();setStatus('Percurso salvo');hint(r.name+' • '+fmtDistance(r.distance)+' km',true);setControls();}
-  function clearView(){if(state.mode!=='idle')return;state.points=[];state.distance=0;state.elapsedBefore=0;state.lastMotion='';clearMap();updateStats();hint('Mapa limpo. Inicie um novo treino quando quiser.',true);}
-  let routePanelElement=null;
-  function attachPanel(){
-    const mount=$('pulseRunMapMount');
-    if(!mount)return false;
-    if(!routePanelElement){
-      const tpl=$('routePanelTemplate');
-      if(!tpl)return false;
-      routePanelElement=document.createElement('section');
-      routePanelElement.id='pulseRoutePanel';
-      routePanelElement.setAttribute('aria-label','Mapa e acompanhamento da corrida');
-      routePanelElement.innerHTML=tpl.innerHTML;
-    }
-    if(routePanelElement.parentElement!==mount){
-      mount.replaceChildren(routePanelElement);
-      routePanelElement.style.display='flex';
-      setTimeout(()=>window.pfWakeRender&&window.pfWakeRender(),0);
-      requestAnimationFrame(()=>{ if(state.map) state.map.invalidateSize(); else ensureMap().catch(e=>hint(e.message,false)); });
-    }
-    return true;
-  }
-  window.addEventListener('online',()=>{if(!state.map&&$('pulseRunMapMount'))ensureMap().catch(e=>hint(e.message,false));});
-  window.pfRouteAttachRunMap=attachPanel;
-  window.pfRouteInvalidateMap=function(){if(state.map)setTimeout(()=>state.map.invalidateSize({animate:false}),120);};
-  window.pfRouteCenter=function(){if(!state.map)return;const last=state.points[state.points.length-1];if(last)state.map.setView([last.lat,last.lng],17,{animate:true});else state.map.setView(state.map.getCenter(),Math.max(15,state.map.getZoom()),{animate:true});};
-  window.pfRouteStart=function(){return start();};
-  window.pfRoutePause=function(){pause();};
-  window.pfRouteFinish=function(){finish();};
-  window.pfRouteSetPhase=function(key,label){const k=String(key||'ready').toLowerCase();let mapped=PHASES[k];if(!mapped){const n=String(label||'').toLowerCase();mapped=/caminh/.test(n)?['walking','Caminhada']:/descans|paus/.test(n)?['stopped','Parado']:/aquec/.test(n)?['warmup','Aquecimento']:/tiro|sprint|forte/.test(n)?['sprint','Corrida forte']:/trote|corrid|trabalho/.test(n)?['running','Correndo']:/desaquec/.test(n)?['cooldown','Desaquecimento']:['other',label||'Em atividade'];}state.currentPhase={key:mapped[0],label:mapped[1]};if(state.mode==='recording')hint('Etapa: '+mapped[1]+' • GPS ativo',true);updateStats();};
-  document.addEventListener('click',async e=>{const a=e.target.closest('#routeStartBtn');if(a){start();return;}if(e.target.closest('#routePauseBtn')){pause();return;}if(e.target.closest('#routeStopBtn')){finish();return;}if(e.target.closest('#routeClearViewBtn')){clearView();return;}const open=e.target.closest('[data-route-open]');if(open){await ensureMap();showRoute(open.dataset.routeOpen);return;}const del=e.target.closest('[data-route-delete]');if(del){state.saved=state.saved.filter(r=>r.id!==del.dataset.routeDelete);writeSaved();renderHistory();return;}});
-  const observer=new MutationObserver(()=>{if($('pulseRunMapMount'))attachPanel();});observer.observe(document.body,{childList:true,subtree:true});attachPanel();
-  window.addEventListener('resize',()=>{if(state.map&&$('pulseRunMapMount'))setTimeout(()=>state.map.invalidateSize(),120);});
-  state.saved=readSaved();renderHistory();updateStats();setControls();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state.map)setTimeout(()=>state.map.invalidateSize(),150);});
 })();
 </script>
 
@@ -10993,109 +10653,6 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     deferredPrompt = null;
     installBtn.style.display = 'none';
   });
-})();
-</script>
-
-<script id="pulsefit-v87-map-sheet-controller">
-(function(){
-  'use strict';
-  let screen=null,stage=null,top=null,nav=null,sheet=null,content=null,handle=null;
-  let dragging=false,startY=0,moved=false,dismissed=false,syncQueued=false;
-  const movedNodes=new Map();
-  const $=id=>document.getElementById(id);
-
-  function create(){
-    if(screen)return;
-    screen=document.createElement('div');screen.id='pfRunMapExperience';screen.setAttribute('aria-label','Corrida com mapa em tela cheia');
-    stage=document.createElement('div');stage.id='pfRunMapStage';
-    top=document.createElement('div');top.id='pfRunMapTop';
-    nav=document.createElement('div');nav.id='pfRunMapWorkoutNav';
-    sheet=document.createElement('section');sheet.id='pfRunMapSheet';sheet.className='is-expanded';
-    handle=document.createElement('button');handle.type='button';handle.id='pfRunSheetHandle';handle.setAttribute('aria-label','Expandir ou recolher painel da corrida');
-    handle.innerHTML='<span class="pf-sheet-grip"></span><span class="pf-sheet-hint"><span>ATIVIDADE</span><span class="pf-sheet-chevron">⌄</span></span>';
-    content=document.createElement('div');content.id='pfRunSheetContent';
-    sheet.append(handle,content);screen.append(stage,top,nav,sheet);document.body.appendChild(screen);
-    handle.addEventListener('click',()=>{if(!moved)toggleSheet();});
-    handle.addEventListener('pointerdown',e=>{dragging=true;moved=false;startY=e.clientY;handle.setPointerCapture?.(e.pointerId);});
-    handle.addEventListener('pointermove',e=>{if(dragging&&Math.abs(e.clientY-startY)>8)moved=true;});
-    handle.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;const dy=e.clientY-startY;if(dy>45)collapse();else if(dy< -45)expand();});
-    handle.addEventListener('pointercancel',()=>dragging=false);
-    const status=$('pulseRoutePanel')?.querySelector('.route-compact-head');
-    if(status)moveNode(status,top);
-    const center=document.createElement('button');center.type='button';center.className='pf-map-center';center.title='Centralizar no percurso';center.textContent='◎';center.addEventListener('click',()=>{if(window.pfRouteCenter)window.pfRouteCenter();});
-    top.appendChild(center);
-    const exit=document.createElement('button');exit.type='button';exit.className='pf-map-center pf-map-exit';exit.title='Sair do mapa';exit.setAttribute('aria-label','Sair do mapa');exit.textContent='✕';
-    exit.addEventListener('click',()=>{dismissed=true;restore();});
-    top.appendChild(exit);
-  }
-  function moveNode(node,parent){
-    if(!node||!parent)return;
-    if(!movedNodes.has(node)){
-      const marker=document.createComment('pf-run-map-placeholder');
-      if(node.parentNode)node.parentNode.insertBefore(marker,node);
-      movedNodes.set(node,marker);
-    }
-    if(node.parentElement!==parent)parent.appendChild(node);
-  }
-  function restoreNodes(){
-    for(const [node,marker] of Array.from(movedNodes.entries()).reverse()){
-      if(marker.parentNode){marker.parentNode.insertBefore(node,marker);marker.parentNode.removeChild(marker);}
-      else if(node.isConnected){/* Keep connected if its original container was deliberately rerendered. */}
-    }
-    movedNodes.clear();
-    const mount=$('pulseRunMapMount');if(mount)mount.style.display='';
-  }
-  function collapse(){if(!sheet)return;sheet.classList.add('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌃';}
-  function expand(){if(!sheet)return;sheet.classList.remove('is-collapsed');handle.querySelector('.pf-sheet-chevron').textContent='⌄';}
-  function toggleSheet(){sheet?.classList.contains('is-collapsed')?expand():collapse();}
-  function isRunVisible(rc){if(!rc||getComputedStyle(rc).display==='none')return false;const view=$('view-workout');return !!(view&&view.classList.contains('active')&&$('runTankLiquid'));}
-  function invalidate(){if(window.pfRouteInvalidateMap)window.pfRouteInvalidateMap();else window.dispatchEvent(new Event('resize'));setTimeout(()=>window.dispatchEvent(new Event('pf-run-map-resize')),100);}
-  function restore(){
-    restoreNodes();document.body.classList.remove('pf-run-map-mode');invalidate();
-  }
-  function sync(){
-    const rc=$('runningSplitContainer'),panel=$('pulseRoutePanel');
-    if(!rc||!isRunVisible(rc)||!panel){
-      if(document.body.classList.contains('pf-run-map-mode'))restore();
-      return;
-    }
-    if(dismissed)return;
-    create();const entering=!document.body.classList.contains('pf-run-map-mode'),before=movedNodes.size;
-    if(entering)document.body.classList.add('pf-run-map-mode');
-    const head=panel.querySelector('.route-compact-head');if(head)moveNode(head,top);
-    const programStrip=$('programStrip'),splitTabs=$('splitTabsRow');
-    if(programStrip)moveNode(programStrip,nav);
-    if(splitTabs)moveNode(splitTabs,nav);
-    const mapShell=panel.querySelector('.route-map-shell');
-    const stats=panel.querySelector('.route-compact-stats');
-    const legend=panel.querySelector('.route-legend');
-    if(mapShell)moveNode(mapShell,stage);
-    if(stats)moveNode(stats,content);
-    if(legend)moveNode(legend,content);
-    const card=rc.querySelector('.workout-summary-card');
-    const drawer=rc.querySelector('#runDrawer');
-    const finish=rc.querySelector('.finish-workout-btn');
-    if(card)moveNode(card,content);
-    if(drawer)moveNode(drawer,content);
-    if(finish)moveNode(finish,content);
-    const mount=$('pulseRunMapMount');if(mount&&mount.style.display!=='none')mount.style.display='none';
-    if(entering||movedNodes.size!==before)invalidate();
-  }
-  function queueSync(){if(syncQueued)return;syncQueued=true;requestAnimationFrame(()=>{syncQueued=false;sync();});}
-  // A troca de divisão deve primeiro devolver os nós ao HTML original; assim o renderizador
-  // da nova divisão nunca herda controles que ficaram presos no painel flutuante.
-  document.addEventListener('click',e=>{
-    const split=e.target.closest('#pfRunMapWorkoutNav .split-chip, #splitTabsRow .split-chip');
-    const program=e.target.closest('#pfRunMapWorkoutNav #activeProgramSelect, #programStrip #activeProgramSelect');
-    const navTab=e.target.closest('.nav-btn,[data-tab],button[onclick*="switchTab"]');
-    if(split||program){restoreNodes();document.body.classList.remove('pf-run-map-mode');setTimeout(()=>{dismissed=false;queueSync();},80);return;}
-    if(navTab){restoreNodes();document.body.classList.remove('pf-run-map-mode');setTimeout(()=>{dismissed=false;queueSync();},100);}
-  },true);
-  const obs=new MutationObserver(queueSync);obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
-  window.addEventListener('resize',()=>{if(document.body.classList.contains('pf-run-map-mode'))invalidate();});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('pf-run-map-mode'))invalidate();});
-  window.pfRunMapSheet={expand,collapse,toggle:toggleSheet,sync:queueSync,restore};
-  setInterval(queueSync,900);
 })();
 </script>
 
