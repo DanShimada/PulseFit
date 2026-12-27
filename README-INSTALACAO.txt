@@ -1,9 +1,14 @@
-PULSEFIT PWA v88 — CORREÇÕES DE INTERAÇÃO
+PULSEFIT PWA v89 — CORREÇÕES DE INTERAÇÃO
 
 1) Envie TODO o conteúdo desta pasta para a raiz do repositório GitHub Pages, substituindo os arquivos existentes.
 2) Confirme que index.html está na raiz, ao lado de manifest.webmanifest e service-worker.js.
 3) Faça Commit changes e aguarde o GitHub Pages concluir a publicação.
-4) No celular, feche o PulseFit e abra novamente pelo endereço HTTPS. O Service Worker v88 atualizará o cache.
+4) No celular, feche o PulseFit e abra novamente pelo endereço HTTPS. O Service Worker v89 atualizará o cache.
+
+Ajustes v89:
+- Barra de descanso mais baixa.
+- Coluna própria para o descanso em cada série.
+- Botão de série concluída centralizado na linha.
 
 Correções v88:
 - Sem conexão, a tela de corrida não congela mais quando o mapa não carrega.

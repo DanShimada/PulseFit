@@ -1,6 +1,6 @@
 /* PulseFit PWA — app shell cache. Map tiles and third-party API responses are intentionally not cached. */
 'use strict';
-const CACHE_NAME = 'pulsefit-shell-v88';
+const CACHE_NAME = 'pulsefit-shell-v89';
 const APP_SHELL = [
   './',
   './index.html',

@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>PulseFit v88 — Corrida com mapa em tela cheia</title>
+  <title>PulseFit v89 — Corrida com mapa em tela cheia</title>
   <style>
     :root {
       --bg: #000000;
@@ -6714,7 +6714,7 @@ textarea { min-height: 92px; line-height: 1.45; }
 
       const rowsHtml = logs.map((s, idx) => `
         <div class="set-log-row ${s.done ? 'row-done' : ''}">
-          <span class="set-index-badge">${idx + 1}ª${s.type && SET_TYPES[s.type] && SET_TYPES[s.type][1] ? `<small class="pf-st pf-st-${s.type}">${SET_TYPES[s.type][1]}</small>` : ''}${new Set(logs.map(x => pfSetRest(ex, x))).size > 1 ? `<small class="pf-set-rest">${pfSetRest(ex, s)}s</small>` : ''}</span>
+          <span class="set-index-badge">${idx + 1}ª${s.type && SET_TYPES[s.type] && SET_TYPES[s.type][1] ? `<small class="pf-st pf-st-${s.type}">${SET_TYPES[s.type][1]}</small>` : ''}</span>
           <div class="inline-stepper">
             <button type="button" class="step-mini-btn" onclick="stepSetField('${ex.id}', ${idx}, 'reps', -1)">−</button>
             <input type="number" class="inline-num-input" value="${s.reps}" min="0" max="600" onchange="updateSetField('${ex.id}', ${idx}, 'reps', this.value)" />
@@ -6725,6 +6725,7 @@ textarea { min-height: 92px; line-height: 1.45; }
             <input type="number" step="0.5" class="inline-num-input" value="${s.weight}" min="0" max="1000" onchange="updateSetField('${ex.id}', ${idx}, 'weight', this.value)" />
             <button type="button" class="step-mini-btn" onclick="stepSetField('${ex.id}', ${idx}, 'weight', 1)">+</button>
           </div>
+          <span class="pf-rest-col" aria-label="Descanso ${pfSetRest(ex, s)} segundos">⏱<b>${pfSetRest(ex, s)}s</b></span>
           <button type="button" class="row-check-btn ${s.done ? 'checked' : ''}" onclick="toggleSetRow('${ex.id}', ${idx})">
             ${s.done ? '✓' : '○'}
           </button>
@@ -6767,6 +6768,7 @@ textarea { min-height: 92px; line-height: 1.45; }
                 <span>Série</span>
                 <span>${unitColLabel}</span>
                 <span>Carga (kg)</span>
+                <span>Desc.</span>
                 <span>Ok</span>
               </div>
               <div class="sets-rows" data-n="${logs.length}">${rowsHtml}</div>
@@ -10766,6 +10768,25 @@ pfApplySplitColor();
 
     </script>
 <style id="pf-v88">#pfRunMapSheet.is-collapsed{max-height:248px}body.pf-run-map-mode #pfRunMapStage .route-map-overlay{top:calc(env(safe-area-inset-top) + 160px);z-index:600}body.pf-run-map-mode .modal-backdrop{z-index:10000}body.pf-run-map-mode .toast-container{z-index:10001}#pfRunMapTop .pf-map-exit{margin-left:8px;flex:none}#pfRunMapTop .route-compact-head{right:108px}</style>
+<style id="pf-v89">
+/* Barra de descanso compacta */
+body.has-rest-bar .rest-bar{min-height:58px;padding:6px 14px}
+body.has-rest-bar .rest-bar .rest-digits{font-size:1.65rem!important}
+body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bottom:4px}
+/* Série | reps | carga | descanso | ok */
+.sets-table-header,.exercise-stage .sets-rows .set-log-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px 36px;column-gap:5px;align-items:center}
+.sets-table-header{justify-items:center;padding-left:4px;padding-right:4px;border-left:4px solid transparent}
+.exercise-stage .sets-rows .set-log-row{column-gap:5px;padding:1px 4px;flex-shrink:0}
+.exercise-stage .sets-rows .set-index-badge{justify-content:center;justify-self:center;gap:1px;line-height:1}
+.exercise-stage .sets-rows .set-index-badge .pf-st{margin:0;font-size:.52rem!important;padding:1px 3px!important}
+.exercise-stage .sets-rows .inline-stepper{min-width:0;gap:0}
+.exercise-stage .sets-rows .step-mini-btn{width:26px;min-width:26px;flex:none}
+.pf-rest-col{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:.6rem;color:var(--text-muted);white-space:nowrap}
+.pf-rest-col b{font-size:.72rem;color:var(--text);font-variant-numeric:tabular-nums}
+.exercise-stage .sets-rows .row-check-btn{align-self:center;justify-self:center;margin:0;width:min(32px,calc(var(--rh) - 2px));height:min(32px,calc(var(--rh) - 2px));min-width:0;min-height:0;line-height:1}
+@media (max-height:720px){.exercise-stage .sets-rows[data-n="6"]{gap:1px}}
+@media (max-width:359px){.exercise-stage .sets-rows .step-mini-btn{width:20px;min-width:20px}.sets-table-header,.exercise-stage .sets-rows .set-log-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 32px 30px;column-gap:3px}}
+</style>
 <style id="pf-motion">
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.22,1,.36,1); }
