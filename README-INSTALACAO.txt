@@ -1,4 +1,4 @@
-PULSEFIT v82 — PACOTE PWA (GITHUB PAGES)
+PULSEFIT v84 — PACOTE PWA (GITHUB PAGES)
 
 O QUE HÁ NESTA PASTA
 - index.html: aplicativo PulseFit completo.
@@ -43,9 +43,16 @@ ATUALIZAÇÕES
 Para atualizar o PulseFit, substitua os arquivos do repositório pelos novos arquivos da versão. O service worker tem nome de cache versionado e substitui o cache antigo quando a nova versão é ativada.
 
 
-ATUALIZACAO v83
+ATUALIZACAO v84
 - O GPS foi integrado diretamente à ficha de divisões do tipo Corrida.
 - A antiga aba Percursos foi removida da navegação.
 - O mapa registra segmentos coloridos conforme corrida, tiro, caminhada e pausa/descanso.
 - O botão de excluir treino voltou e também permite excluir o último treino cadastrado.
 - Para atualizar: envie/substitua os arquivos do pacote no mesmo repositório GitHub Pages e aguarde a publicação.
+
+
+ATUALIZACAO v84
+- O painel de mapa agora é criado diretamente dentro do cartão da divisão de corrida, sem uma página/aba de percursos separada.
+- O GPS inicia junto com o timer da corrida, pausa junto com o timer e finaliza ao concluir os blocos ou finalizar o treino.
+- A captura GPS continua mesmo se o serviço de mapas não carregar; nesse caso, o trajeto pode ser registrado e exibido quando o mapa voltar.
+- Para atualizar, substitua os arquivos do repositório pelos arquivos desta pasta. Mantenha os dados locais do navegador; não limpe o armazenamento.

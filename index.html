@@ -3755,7 +3755,10 @@ textarea { min-height: 92px; line-height: 1.45; }
   </style>
 
 <style id="pulsefit-routes-style">
-  #view-routes{gap:12px;padding:14px 0 8px;display:flex;flex-direction:column;width:100%}
+  #pulseRoutePanel{gap:12px;padding:14px 0 8px;display:flex;flex-direction:column;width:100%;min-width:0}
+  #pulseRunMapMount #pulseRoutePanel{display:flex!important}
+  #pulseRunMapMount .route-map-shell{height:300px;min-height:260px}
+  #pulseRunMapMount .route-history-card{margin-bottom:4px}
   .route-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .route-page-head h2{font-size:1.35rem;line-height:1.1;margin:3px 0 5px;font-weight:900;letter-spacing:-.04em}
   .route-page-head p{margin:0;color:var(--text-muted);font-size:.78rem}
@@ -3796,8 +3799,8 @@ textarea { min-height: 92px; line-height: 1.45; }
   .route-history-actions{display:flex;gap:5px}
   .route-history-actions button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 9px;font-size:.68rem;font-weight:800}
   @media(max-width:380px){.nav-btn{font-size:.58rem!important;padding-left:1px!important;padding-right:1px!important}.nav-icon{font-size:1.08rem!important}}
-  @media(min-width:600px){#view-routes{max-width:100%;margin:0 auto}.route-map-shell{height:390px}}
-  @media(prefers-reduced-motion:reduce){.route-gps-pill.is-live .route-status-dot{animation:none}#view-routes *{scroll-behavior:auto!important;transition:none!important}}
+  @media(min-width:600px){#pulseRoutePanel{max-width:100%;margin:0 auto}.route-map-shell{height:390px}}
+  @media(prefers-reduced-motion:reduce){.route-gps-pill.is-live .route-status-dot{animation:none}#pulseRoutePanel *{scroll-behavior:auto!important;transition:none!important}}
 
   .route-legend{display:flex;flex-wrap:wrap;gap:7px 12px;padding:0 2px;color:var(--text-muted);font-size:.65rem;font-weight:750}
   .route-legend span{display:flex;align-items:center;gap:5px}.route-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -4160,8 +4163,8 @@ textarea { min-height: 92px; line-height: 1.45; }
       </div>
     </div></section>
 
-    <!-- VIEW 6: GPS / PERCURSOS -->
-    <section id="view-routes" aria-label="GPS da corrida" style="display:none">
+    <!-- Template do mapa: montado somente dentro do cartão de corrida. -->
+    <template id="routePanelTemplate">
       <div class="route-page-head">
         <div>
           <div class="route-eyebrow">RASTREAMENTO INTEGRADO</div>
@@ -4192,7 +4195,7 @@ textarea { min-height: 92px; line-height: 1.45; }
         <div class="route-history-head"><div><strong>Histórico de percursos</strong><small id="routeHistoryCount">0 atividades</small></div><button type="button" class="route-text-btn" id="routeClearViewBtn">Limpar mapa</button></div>
         <div id="routeHistoryList" class="route-history-list"><div class="route-empty">Seus percursos registrados aparecerão aqui.</div></div>
       </div>
-    </section>
+        </template>
 
   </main>
 
@@ -5979,6 +5982,7 @@ textarea { min-height: 92px; line-height: 1.45; }
         } else {
           runState.isRunning = false;
           runState.isFinished = true;
+          if (window.pfRouteFinish) window.pfRouteFinish();
           runState.stepEndTime = null;
           runState.remainingSec = 0;
           clearInterval(runState.intervalId);
@@ -6003,6 +6007,7 @@ textarea { min-height: 92px; line-height: 1.45; }
       }
 
       if (runState.isRunning) {
+        if (window.pfRoutePause) window.pfRoutePause();
         if (window.pfRouteSetPhase) window.pfRouteSetPhase('paused', 'Pausado');
         runState.leftMs = Math.max(1, runState.stepEndTime - Date.now());
         runState.remainingSec = Math.ceil(runState.leftMs / 1000);
@@ -6014,6 +6019,8 @@ textarea { min-height: 92px; line-height: 1.45; }
         renderRunSplitView(split);
       } else {
         const activeRunStep = steps[runState.stepIndex] || {};
+        if (window.pfRouteAttachRunMap) window.pfRouteAttachRunMap();
+        if (window.pfRouteStart) window.pfRouteStart();
         if (window.pfRouteSetPhase) window.pfRouteSetPhase(activeRunStep.type || 'work', activeRunStep.name || 'Corrida');
         ensureAudioCtx();
         startAudioKeepAlive();
@@ -6744,6 +6751,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     };
 
     window.finishCurrentWorkout = function() {
+      if (window.pfRouteFinish) window.pfRouteFinish();
       const prog = getActiveProgram();
       const split = getActiveSplit();
       if (!prog || !split) return;
@@ -10705,17 +10713,39 @@ pfApplySplitColor();
   function startWatch(){if(!navigator.geolocation){geoError({code:2});return;}if(!window.isSecureContext&&location.hostname!=='localhost'){hint('O GPS exige HTTPS ou localhost.',false);state.mode='idle';setControls();return;}state.watchId=navigator.geolocation.watchPosition(addPosition,geoError,{enableHighAccuracy:true,maximumAge:1000,timeout:60000});}
   function startClock(){clearInterval(state.tick);state.tick=setInterval(updateStats,250);}
   function stopWatch(){if(state.watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}}
-  async function start(){try{await ensureMap();}catch(e){hint(e.message,false);return;}if(state.mode==='paused'){state.mode='recording';state.startedAt=Date.now();startWatch();startClock();setStatus('GPS gravando','live');setControls();return;}if(!navigator.geolocation){hint('Este navegador não oferece geolocalização.',false);return;}if(!window.isSecureContext&&location.hostname!=='localhost'){hint('Para usar GPS, abra o PulseFit por HTTPS.',false);return;}state.points=[];state.distance=0;state.elapsedBefore=0;state.startedAt=Date.now();state.mode='recording';state.lastMotion='Aguardando movimento';clearMap();updateStats();setControls();setStatus('Solicitando GPS','live');hint('Aguardando sinal GPS…',false);startWatch();startClock();try{if(typeof requestWakeLock==='function')requestWakeLock(true);}catch(e){}}
+  async function start(){ensureMap().catch(e=>hint('Mapa indisponível no momento; o GPS continuará tentando registrar o percurso. '+e.message,false));if(state.mode==='paused'){state.mode='recording';state.startedAt=Date.now();startWatch();startClock();setStatus('GPS gravando','live');setControls();return;}if(!navigator.geolocation){hint('Este navegador não oferece geolocalização.',false);return;}if(!window.isSecureContext&&location.hostname!=='localhost'){hint('Para usar GPS, abra o PulseFit por HTTPS.',false);return;}state.points=[];state.distance=0;state.elapsedBefore=0;state.startedAt=Date.now();state.mode='recording';state.lastMotion='Aguardando movimento';clearMap();updateStats();setControls();setStatus('Solicitando GPS','live');hint('Aguardando sinal GPS…',false);startWatch();startClock();try{if(typeof requestWakeLock==='function')requestWakeLock(true);}catch(e){}}
   function pause(){if(state.mode!=='recording')return;state.elapsedBefore+=Date.now()-state.startedAt;state.mode='paused';state.currentPhase={key:'paused',label:'Pausado'};stopWatch();clearInterval(state.tick);updateStats();setStatus('GPS pausado','paused');hint('Percurso pausado. Retome quando quiser.',false);setControls();}
   function finish(){if(state.mode==='idle')return;if(state.mode==='recording')state.elapsedBefore+=Date.now()-state.startedAt;stopWatch();clearInterval(state.tick);state.mode='idle';updateStats();setStatus('GPS finalizado');setControls();if(state.points.length<2||state.distance<10){hint('Percurso muito curto para salvar. O registro foi descartado.',false);return;}const route={id:'gps_'+Date.now(),name:'Corrida '+new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),date:new Date().toISOString(),distance:state.distance,duration:state.elapsedBefore,points:state.points};state.saved.unshift(route);state.saved=state.saved.slice(0,30);writeSaved();renderHistory();hint('Percurso salvo neste dispositivo.',true);}
   function renderHistory(){const box=$('routeHistoryList');if(!box)return;const count=$('routeHistoryCount');if(count)count.textContent=state.saved.length+' '+(state.saved.length===1?'atividade':'atividades');if(!state.saved.length){box.innerHTML='<div class="route-empty">Seus percursos registrados aparecerão aqui.</div>';return;}box.innerHTML=state.saved.map(r=>`<div class="route-history-item"><div class="route-history-main" data-route-open="${escapeHtml(r.id)}"><div class="route-history-title">${escapeHtml(r.name||'Percurso')}</div><div class="route-history-meta">${new Date(r.date).toLocaleDateString('pt-BR')} · ${fmtDistance(r.distance)} km · ${fmtTime(r.duration)}</div></div><div class="route-history-actions"><button type="button" data-route-open="${escapeHtml(r.id)}">Ver</button><button type="button" data-route-delete="${escapeHtml(r.id)}" aria-label="Excluir percurso">✕</button></div></div>`).join('');}
   function showRoute(id){const r=state.saved.find(x=>x.id===id);if(!r||!state.map)return;state.points=r.points||[];state.distance=r.distance||0;state.elapsedBefore=r.duration||0;state.mode='idle';stopWatch();clearInterval(state.tick);clearMap();drawPoints(state.points,true);updateStats();setStatus('Percurso salvo');hint(r.name+' • '+fmtDistance(r.distance)+' km',true);setControls();}
   function clearView(){if(state.mode!=='idle')return;state.points=[];state.distance=0;state.elapsedBefore=0;state.lastMotion='';clearMap();updateStats();hint('Mapa limpo. Inicie um novo treino quando quiser.',true);}
-  const routePanelElement=$('view-routes');
-  function attachPanel(){const mount=$('pulseRunMapMount'),panel=routePanelElement;if(!mount||!panel)return false;if(panel.parentElement!==mount){mount.appendChild(panel);panel.style.display='flex';}ensureMap().catch(e=>hint(e.message,false));return true;}
+  let routePanelElement=null;
+  function attachPanel(){
+    const mount=$('pulseRunMapMount');
+    if(!mount)return false;
+    if(!routePanelElement){
+      const tpl=$('routePanelTemplate');
+      if(!tpl)return false;
+      routePanelElement=document.createElement('section');
+      routePanelElement.id='pulseRoutePanel';
+      routePanelElement.setAttribute('aria-label','Mapa e acompanhamento da corrida');
+      routePanelElement.innerHTML=tpl.innerHTML;
+    }
+    if(routePanelElement.parentElement!==mount){
+      mount.replaceChildren(routePanelElement);
+      routePanelElement.style.display='flex';
+      requestAnimationFrame(()=>{ if(state.map) state.map.invalidateSize(); else ensureMap().catch(e=>hint(e.message,false)); });
+    } else if(!state.map){ ensureMap().catch(e=>hint(e.message,false)); }
+    return true;
+  }
+  window.pfRouteAttachRunMap=attachPanel;
+  window.pfRouteStart=function(){return start();};
+  window.pfRoutePause=function(){pause();};
+  window.pfRouteFinish=function(){finish();};
   window.pfRouteSetPhase=function(key,label){const k=String(key||'ready').toLowerCase();let mapped=PHASES[k];if(!mapped){const n=String(label||'').toLowerCase();mapped=/caminh/.test(n)?['walking','Caminhada']:/descans|paus/.test(n)?['stopped','Parado']:/aquec/.test(n)?['warmup','Aquecimento']:/tiro|sprint|forte/.test(n)?['sprint','Corrida forte']:/trote|corrid|trabalho/.test(n)?['running','Correndo']:/desaquec/.test(n)?['cooldown','Desaquecimento']:['other',label||'Em atividade'];}state.currentPhase={key:mapped[0],label:mapped[1]};if(state.mode==='recording')hint('Etapa: '+mapped[1]+' • GPS ativo',true);updateStats();};
   document.addEventListener('click',async e=>{const a=e.target.closest('#routeStartBtn');if(a){start();return;}if(e.target.closest('#routePauseBtn')){pause();return;}if(e.target.closest('#routeStopBtn')){finish();return;}if(e.target.closest('#routeClearViewBtn')){clearView();return;}const open=e.target.closest('[data-route-open]');if(open){await ensureMap();showRoute(open.dataset.routeOpen);return;}const del=e.target.closest('[data-route-delete]');if(del){state.saved=state.saved.filter(r=>r.id!==del.dataset.routeDelete);writeSaved();renderHistory();return;}});
-  const observer=new MutationObserver(()=>{attachPanel();});observer.observe(document.body,{childList:true,subtree:true});attachPanel();
+  const observer=new MutationObserver(()=>{if($('pulseRunMapMount'))attachPanel();});observer.observe(document.body,{childList:true,subtree:true});attachPanel();
+  window.addEventListener('resize',()=>{if(state.map&&$('pulseRunMapMount'))setTimeout(()=>state.map.invalidateSize(),120);});
   state.saved=readSaved();renderHistory();updateStats();setControls();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state.map)setTimeout(()=>state.map.invalidateSize(),150);});
 })();
