@@ -1,6 +1,6 @@
-/* PulseFit PWA — app shell cache. Third-party responses are intentionally not cached. */
+/* pulsefit-v11-editorial PWA — app shell cache. Third-party responses are intentionally not cached. */
 'use strict';
-const CACHE_NAME = 'pulsefit-shell-v96';
+const CACHE_NAME = 'pulsefit-v11-editorial';
 const APP_SHELL = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('pulsefit-shell-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith('pulsefit-v11-editorial') && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
