@@ -8,3 +8,11 @@ Não limpe os dados do site no navegador.
 - Botão de tela ligada no topo, ao lado do som.
 - Séries desmarcadas automaticamente a cada nova semana (segunda-feira).
 - A aba do treino do dia aparece centralizada ao abrir o app.
+
+
+ATUALIZACAO v94
+- Mantido o tanque original do cronometro de corrida.
+- Ondas migradas para movimento por transform, com duas velocidades independentes.
+- Adicionado reflexo suave e transicao visual discreta entre fases.
+- Preenchimento permanece sincronizado ao relogio em milissegundos, sem ser sobrescrito pela atualizacao textual arredondada.
+- Respeita a preferencia de movimento reduzido do dispositivo.
