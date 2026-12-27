@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="metaThemeColor" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0D1A'/%3E%3Cpath d='M8 34h12l6-16 8 30 7-20 5 6h10' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>PulseFit v80 — Musculação, Corrida &amp; Dieta</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --header-bg: rgba(0, 0, 0, 0.94);
+      --nav-bg: rgba(0, 0, 0, 0.97);
+      --surface: #09090B;
+      --surface-2: #141418;
+      --table-bg: rgba(15, 23, 42, 0.55);
+      --note-bg: rgba(30, 41, 59, 0.65);
+      --toast-bg: rgba(17, 24, 39, 0.97);
+      --border: #283548;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --rose: #3B82F6;
+      --purple: #A855F7;
+      --cyan: #06B6D4;
+      --today-ring: #F8FAFC;
+      --run-color: var(--accent);
+    }
+
+    html.light-mode {
+      --bg: #D6D9DF;
+      --header-bg: rgba(255, 255, 255, 0.94);
+      --nav-bg: rgba(255, 255, 255, 0.97);
+      --surface: #E4E7EC;
+      --surface-2: #CFD4DC;
+      --table-bg: #F8FAFC;
+      --note-bg: #F1F5F9;
+      --toast-bg: rgba(255, 255, 255, 0.98);
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --accent: #0284C7;
+      --green: #059669;
+      --amber: #D97706;
+      --rose: #2563EB;
+      --purple: #7C3AED;
+      --cyan: #0891B2;
+      --today-ring: #0F172A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    body.pseudo-fullscreen header {
+      padding-top: calc(6px + env(safe-area-inset-top));
+      padding-bottom: 8px;
+    }
+
+    body.pseudo-fullscreen .rest-bar {
+      top: 46px;
+    }
+
+    body.pseudo-fullscreen main {
+      max-width: 680px;
+      padding-top: 12px;
+      padding-bottom: 16px;
+    }
+
+    body.pseudo-fullscreen nav {
+      padding-top: 3px;
+      padding-bottom: calc(4px + env(safe-area-inset-bottom));
+    }
+
+    body.pseudo-fullscreen .nav-btn {
+      padding: 7px 4px;
+    }
+
+    body.pseudo-fullscreen.has-ex-dock .fixed-ex-dock {
+      bottom: calc(66px + env(safe-area-inset-bottom));
+    }
+
+    body.pseudo-fullscreen .fixed-ex-dock-inner {
+      max-width: 680px;
+    }
+
+    /* Toast (Bottom-anchored above nav/dock so it never covers header or rest timer) */
+    .toast-container {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 95;
+      width: calc(100% - 32px);
+      max-width: 480px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease, bottom 0.2s ease;
+    }
+
+    body.has-ex-dock .toast-container:not(.in-modal) {
+      bottom: calc(144px + env(safe-area-inset-bottom));
+    }
+
+    .toast-container.in-modal {
+      top: calc(14px + env(safe-area-inset-top));
+      bottom: auto;
+      transform: translateX(-50%) translateY(-16px);
+    }
+
+    .toast-container.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-box {
+      background: var(--toast-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .toast-box.success { border-left-color: var(--green); }
+    .toast-box.warning { border-left-color: var(--amber); }
+    .toast-box.error { border-left-color: var(--rose); }
+
+    /* Sticky Rest Timer Banner (100% opaque to prevent visual bleed) */
+    .rest-bar {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 50px;
+      z-index: 24;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .rest-bar.running {
+      background-color: #0D2622;
+      border-bottom: 2px solid var(--green);
+    }
+
+    html.light-mode .rest-bar.running {
+      background-color: #BCD6CE;
+      border-bottom: 2px solid var(--green);
+    }
+
+    .rest-bar.alert {
+      background-color: #2B121D;
+      border-bottom: 2px solid var(--rose);
+      animation: pulseAlertBar 1.2s ease-in-out infinite alternate;
+    }
+
+    html.light-mode .rest-bar.alert {
+      background-color: #E3C4CB;
+      border-bottom: 2px solid var(--rose);
+    }
+
+    @keyframes pulseAlertBar {
+      from { box-shadow: 0 4px 14px rgba(59, 130, 246, 0.18); }
+      to { box-shadow: 0 4px 22px rgba(59, 130, 246, 0.45); }
+    }
+
+    .rest-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rest-digits {
+      font-size: 1.5rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      min-width: 70px;
+    }
+
+    .rest-bar.running .rest-digits { color: var(--green); }
+    .rest-bar.alert .rest-digits { color: var(--rose); }
+
+    .rest-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .rest-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* Main container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Program Banner on Ficha */
+    .program-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .program-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Split Tabs */
+    .split-tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .split-tabs-row::-webkit-scrollbar { display: none; }
+
+    .split-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .split-chip.active {
+      color: #060911;
+      border-color: transparent;
+    }
+
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Workout Header Card */
+    .workout-summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .summary-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .type-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .summary-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .day-pills-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .day-tag {
+      font-size: 0.67rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .day-tag.today {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .finish-workout-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #060911;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .finish-workout-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Exercise Card */
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.2s;
+    }
+
+    .ex-card.done {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-muscle {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+
+    .ex-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .ex-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-sq {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .target-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .target-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .target-pill b {
+      color: var(--text);
+    }
+
+    /* Detailed Sets Table inside Card */
+    .sets-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--table-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .sets-table-header {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 44px;
+      gap: 6px;
+      padding: 0 4px 4px 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .sets-table-header span:first-child { text-align: left; }
+
+    .set-log-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      padding: 4px;
+      border-radius: 9px;
+      transition: background 0.15s;
+    }
+
+    .set-log-row.row-done {
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .set-index-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-left: 4px;
+    }
+
+    .set-log-row.row-done .set-index-badge {
+      color: var(--green);
+    }
+
+    .inline-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 34px;
+    }
+
+    .step-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 26px;
+      height: 100%;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inline-num-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight
