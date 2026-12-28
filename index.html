@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v96</title>
+  <title>PulseFit v97</title>
   <style>
     :root {
       --bg: #000000;
@@ -3755,6 +3755,104 @@ textarea { min-height: 92px; line-height: 1.45; }
   </style>
 
 <style id="pf-nav5">@media(max-width:380px){.nav-btn{font-size:.58rem!important;padding-left:1px!important;padding-right:1px!important}.nav-icon{font-size:1.08rem!important}}</style>
+
+
+<style id="pulsefit-v97-strava-ficha">
+/* ===== PulseFit v97 — Aba Ficha estilo Strava (boneco central + zoom + rotação + bottom sheet) ===== */
+.pf-strava-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 360px;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  touch-action: none;
+}
+
+.pf-strava-mannequin-wrap {
+  position: absolute;
+  inset: 0 0 84px 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+.pf-strava-mannequin-wrap:active { cursor: grabbing; }
+
+.pf-strava-mannequin-transform {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.pf-zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 12;
+  display: flex;
+  gap: 6px;
+}
+.pf-zoom-controls button {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px !important;
+  border: 1px solid var(--border);
+  background: var(--header-bg);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pf-strava-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 86%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.pf-strava-sheet.dragging { transition: none; }
+
+.pf-sheet-header {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: ns-resize;
+  touch-action: none;
+  flex: none;
+}
+.pf-sheet-grabber {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  margin: 0 auto 8px;
+}
+.pf-sheet-header .pf-action-row { display: flex !important; }
+
+.pf-sheet-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+</style>
 
 </head>
 <body>
@@ -10840,6 +10938,159 @@ html.light-mode{--border:#C3CAD6}
     deferredPrompt = null;
     installBtn.style.display = 'none';
   });
+})();
+</script>
+
+
+<script id="pulsefit-v97-strava-ficha-js">
+(function initStravaFicha() {
+  function mount() {
+    if (document.getElementById('pfStravaSheet')) return;
+    const workoutView = document.getElementById('view-workout');
+    const fichaLayout = document.getElementById('pfFichaLayout');
+    const actionRow = document.getElementById('pfActionRow');
+    const preview = document.getElementById('exPreview');
+    const manCard = document.getElementById('pfMannequinCard');
+    if (!workoutView || !fichaLayout || !actionRow || !preview || !manCard) return;
+
+    const stage = document.createElement('div');
+    stage.className = 'pf-strava-stage';
+    stage.id = 'pfStravaStage';
+    stage.innerHTML = `
+      <div class="pf-zoom-controls">
+        <button type="button" id="pfZoomIn" aria-label="Aumentar zoom">+</button>
+        <button type="button" id="pfZoomOut" aria-label="Diminuir zoom">−</button>
+        <button type="button" id="pfZoomReset" aria-label="Resetar zoom e rotação">↺</button>
+      </div>
+      <div class="pf-strava-mannequin-wrap" id="pfMannequinWrap">
+        <div class="pf-strava-mannequin-transform" id="pfMannequinTransform"></div>
+      </div>
+      <aside class="pf-strava-sheet" id="pfStravaSheet">
+        <div class="pf-sheet-header" id="pfSheetHeader">
+          <div class="pf-sheet-grabber" aria-hidden="true"></div>
+        </div>
+        <div class="pf-sheet-body" id="pfSheetBody"></div>
+      </aside>
+    `;
+
+    fichaLayout.replaceWith(stage);
+    const sheetHeader = stage.querySelector('#pfSheetHeader');
+    const sheetBody = stage.querySelector('#pfSheetBody');
+    const manTransform = stage.querySelector('#pfMannequinTransform');
+    const manWrap = stage.querySelector('#pfMannequinWrap');
+    const sheet = stage.querySelector('#pfStravaSheet');
+
+    sheetHeader.appendChild(actionRow);
+    sheetBody.appendChild(preview);
+    manCard.style.display = 'flex';
+    manTransform.appendChild(manCard);
+
+    // Zoom + Rotação
+    let scale = 1, rotY = 0, rotX = 0;
+    const pointers = new Map();
+    let lastPinchDist = null, lastPt = null;
+
+    const applyTransform = () => {
+      manTransform.style.transform =
+        `perspective(900px) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+    };
+
+    manWrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      scale = Math.min(2.6, Math.max(0.7, scale + (e.deltaY < 0 ? 0.14 : -0.14)));
+      applyTransform();
+    }, { passive: false });
+
+    manWrap.addEventListener('pointerdown', (e) => {
+      manWrap.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      lastPt = { x: e.clientX, y: e.clientY };
+    });
+
+    manWrap.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        if (lastPinchDist) {
+          scale = Math.min(2.6, Math.max(0.7, scale * (d / lastPinchDist)));
+          applyTransform();
+        }
+        lastPinchDist = d;
+      } else if (pointers.size === 1 && lastPt) {
+        rotY = (rotY + (e.clientX - lastPt.x) * 0.65) % 360;
+        rotX = Math.max(-28, Math.min(28, rotX - (e.clientY - lastPt.y) * 0.25));
+        lastPt = { x: e.clientX, y: e.clientY };
+        applyTransform();
+      }
+    });
+
+    const endPtr = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) lastPinchDist = null;
+      if (!pointers.size) lastPt = null;
+    };
+    manWrap.addEventListener('pointerup', endPtr);
+    manWrap.addEventListener('pointercancel', endPtr);
+
+    stage.querySelector('#pfZoomIn').onclick = () => { scale = Math.min(2.6, scale + 0.2); applyTransform(); };
+    stage.querySelector('#pfZoomOut').onclick = () => { scale = Math.max(0.7, scale - 0.2); applyTransform(); };
+    stage.querySelector('#pfZoomReset').onclick = () => { scale = 1; rotX = 0; rotY = 0; applyTransform(); };
+
+    // Bottom sheet estilo Strava (recolhido mostra apenas os botões)
+    let dragging = false, startY = 0, startOffset = 0, currentOffset = 0;
+
+    const bounds = () => {
+      const h = sheet.getBoundingClientRect().height || 400;
+      const headerH = sheetHeader.getBoundingClientRect().height || 74;
+      return { expandedY: 0, collapsedY: Math.max(0, h - headerH) };
+    };
+
+    const setOffset = (y, animate = true) => {
+      const { expandedY, collapsedY } = bounds();
+      currentOffset = Math.min(collapsedY, Math.max(expandedY, y));
+      sheet.classList.toggle('dragging', !animate);
+      sheet.style.transform = `translateY(${currentOffset}px)`;
+    };
+
+    requestAnimationFrame(() => setOffset(bounds().collapsedY, false));
+    window.addEventListener('resize', () => setOffset(currentOffset, false));
+
+    sheetHeader.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      startY = e.clientY;
+      startOffset = currentOffset;
+      sheetHeader.setPointerCapture(e.pointerId);
+      sheet.classList.add('dragging');
+    });
+
+    sheetHeader.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      setOffset(startOffset + (e.clientY - startY), false);
+    });
+
+    const finishDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('dragging');
+      const { expandedY, collapsedY } = bounds();
+      const delta = e.clientY - startY;
+      const mid = (expandedY + collapsedY) * 0.5;
+      const target = delta < -24 ? expandedY : delta > 24 ? collapsedY : (currentOffset < mid ? expandedY : collapsedY);
+      setOffset(target, true);
+    };
+
+    sheetHeader.addEventListener('pointerup', finishDrag);
+    sheetHeader.addEventListener('pointercancel', finishDrag);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else {
+    mount();
+  }
 })();
 </script>
 
