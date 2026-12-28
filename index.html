@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v100</title>
+  <title>PulseFit v101</title>
   <style>
     :root {
       --bg: #000000;
@@ -3931,6 +3931,48 @@ body.ficha-idle {
 .stage-top-bar button[onclick="openExerciseModal()"],
 .stage-top-bar .icon-btn.active {
   display: none !important;
+}
+</style>
+
+
+<style id="pulsefit-v101-muscle-model">
+/* ===== PulseFit v101 — Modelo muscular de referência com marcações dinâmicas ===== */
+#pfMannequinStage .pf-muscle-ref-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+#pfMannequinStage .pf-muscle-ref-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+#pfMannequinStage .pf-muscle-hl-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+#pfMannequinStage .pf-muscle-hl-zone {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  mix-blend-mode: screen;
+}
+#pfMannequinStage .pf-muscle-hl-zone.active {
+  opacity: 0.72;
+}
+#pfMannequinStage.pf-ref-active canvas {
+  opacity: 0 !important;
 }
 </style>
 
@@ -11200,6 +11242,107 @@ html.light-mode{--border:#C3CAD6}
     document.addEventListener('DOMContentLoaded', attachObserver);
   } else {
     attachObserver();
+  }
+})();
+</script>
+
+
+<script id="pulsefit-v101-muscle-model-js">
+(function initMuscleRefOverlay() {
+  const REF_SRC = 'image_generation_content/17834379243724263764';
+
+  const ZONES = {
+    chest:  '<ellipse cx="50%" cy="32%" rx="16%" ry="6.5%" fill="#38BDF8"/>',
+    upperC: '<ellipse cx="50%" cy="29%" rx="14%" ry="4%" fill="#38BDF8"/>',
+    delts:  '<ellipse cx="32%" cy="31%" rx="6%" ry="6.5%" fill="#F59E0B"/><ellipse cx="68%" cy="31%" rx="6%" ry="6.5%" fill="#F59E0B"/>',
+    arms:   '<ellipse cx="27%" cy="43%" rx="4.5%" ry="9%" fill="#10B981"/><ellipse cx="73%" cy="43%" rx="4.5%" ry="9%" fill="#10B981"/>',
+    fore:   '<ellipse cx="22%" cy="55%" rx="3.8%" ry="7.5%" fill="#A855F7"/><ellipse cx="78%" cy="55%" rx="3.8%" ry="7.5%" fill="#A855F7"/>',
+    abs:    '<rect x="42%" y="37%" width="16%" height="17%" rx="10" fill="#06B6D4"/>',
+    quads:  '<ellipse cx="43%" cy="67%" rx="6.5%" ry="12%" fill="#38BDF8"/><ellipse cx="57%" cy="67%" rx="6.5%" ry="12%" fill="#38BDF8"/>',
+    calves: '<ellipse cx="42%" cy="84%" rx="4.5%" ry="8%" fill="#10B981"/><ellipse cx="58%" cy="84%" rx="4.5%" ry="8%" fill="#10B981"/>'
+  };
+
+  function mapMuscleToZones(label) {
+    const t = String(label || '').toLowerCase();
+    const out = new Set();
+    if (t.includes('superior peito')) { out.add('upperC'); out.add('chest'); }
+    else if (t.includes('peito')) out.add('chest');
+    if (t.includes('ombro') || t.includes('delt')) out.add('delts');
+    if (t.includes('bíceps') || t.includes('biceps') || t.includes('tríceps') || t.includes('triceps') || t.includes('braquial')) out.add('arms');
+    if (t.includes('antebraço') || t.includes('antebraco')) out.add('fore');
+    if (t.includes('abd') || t.includes('oblí') || t.includes('obli') || t.includes('core')) out.add('abs');
+    if (t.includes('quad') || t.includes('coxa') || t.includes('glúteo') || t.includes('gluteo') || t.includes('adutor') || t.includes('abdutor')) out.add('quads');
+    if (t.includes('panturrilha')) out.add('calves');
+    if (t.includes('costas') || t.includes('dorsal') || t.includes('trapézio') || t.includes('trapezio') || t.includes('lombar')) {
+      out.add('delts'); out.add('chest');
+    }
+    return out;
+  }
+
+  function ensureLayer() {
+    const stage = document.getElementById('pfMannequinStage');
+    if (!stage) return null;
+    stage.classList.add('pf-ref-active');
+    let layer = stage.querySelector('.pf-muscle-ref-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'pf-muscle-ref-layer';
+      const img = document.createElement('img');
+      img.className = 'pf-muscle-ref-img';
+      img.alt = 'Sistema muscular masculino 3D';
+      img.src = REF_SRC;
+      // Fallback caso o ambiente local não resolva image_generation_content diretamente
+      img.onerror = () => { stage.classList.remove('pf-ref-active'); };
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'pf-muscle-hl-svg');
+      Object.entries(ZONES).forEach(([k, inner]) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'pf-muscle-hl-zone');
+        g.dataset.zone = k;
+        g.innerHTML = inner;
+        svg.appendChild(g);
+      });
+      layer.appendChild(img);
+      layer.appendChild(svg);
+      stage.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function syncHighlights() {
+    const layer = ensureLayer();
+    if (!layer) return;
+    const split = typeof getActiveSplit === 'function' ? getActiveSplit() : null;
+    const exs = (split && split.exercises) || [];
+    const activeChips = [...document.querySelectorAll('#pfMannequinCard .pf3d-row button.on')].map(b => b.textContent.trim());
+    const sourceLabels = activeChips.length ? activeChips : exs.map(e => e.muscle).filter(Boolean);
+    const activeZones = new Set();
+    sourceLabels.forEach(lbl => mapMuscleToZones(lbl).forEach(z => activeZones.add(z)));
+
+    layer.querySelectorAll('.pf-muscle-hl-zone').forEach(g => {
+      g.classList.toggle('active', activeZones.has(g.dataset.zone));
+    });
+  }
+
+  const origRender = window.renderWorkoutView;
+  if (typeof origRender === 'function') {
+    window.renderWorkoutView = function() {
+      const r = origRender.apply(this, arguments);
+      setTimeout(syncHighlights, 30);
+      return r;
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#pfMannequinCard .pf3d-row button')) {
+      setTimeout(syncHighlights, 20);
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(syncHighlights, 120));
+  } else {
+    setTimeout(syncHighlights, 120);
   }
 })();
 </script>
