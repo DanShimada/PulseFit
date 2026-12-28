@@ -11411,26 +11411,122 @@ html.light-mode{--border:#C3CAD6}
 </script>
 
 <!-- PulseFit v107: stable mannequin host + focus layout fixes -->
-<style id="pulsefit-v108">
-/* Tela do exercício: rola por inteiro, sem espremer séries nem o boneco */
-#view-workout.focus-ex-active{justify-content:flex-start!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:10px!important}
-#view-workout.focus-ex-active>*{flex-shrink:0!important}
-#view-workout.focus-ex-active #pfStravaStage{flex:0 0 auto!important;height:clamp(170px,25dvh,235px)!important;overflow:hidden!important}
-#view-workout.focus-ex-active #pfMannequinStage{flex:1 1 0!important;height:auto!important}
-#view-workout.focus-ex-active #pfMannequinCard .pf-mannequin-card-credit,#view-workout.focus-ex-active #pfMannequinCard .pf-mannequin-head~div:last-child:not(#pfMannequinStage){display:none!important}
-#view-workout.focus-ex-active #exercisesContainer,#view-workout.focus-ex-active .exercise-stage,#view-workout.focus-ex-active .exercise-stage .ex-card,#view-workout.focus-ex-active .exercise-stage .sets-table,#view-workout.focus-ex-active .sets-rows{flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
-#view-workout.focus-ex-active .sets-table-header{display:grid!important}
-#view-workout.focus-ex-active .sets-rows{gap:6px!important}
-#view-workout.focus-ex-active .exercise-stage .set-log-row{flex:0 0 auto!important;height:48px!important;min-height:48px!important;padding:2px 4px!important}
-#view-workout.focus-ex-active .exercise-stage .inline-stepper{height:40px!important}
-#view-workout.focus-ex-active .exercise-stage .step-mini-btn{width:28px!important;min-width:28px!important;height:38px!important;min-height:38px!important}
-#view-workout.focus-ex-active .exercise-stage .inline-num-input{height:38px!important;min-height:38px!important;font-size:.98rem!important;letter-spacing:-.02em}
-#view-workout.focus-ex-active .exercise-stage .row-check-btn{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
-@media(max-width:359px){#view-workout.focus-ex-active .exercise-stage .step-mini-btn{width:20px!important;min-width:20px!important}}
+<style id="pulsefit-v109">
+/* Ficha inicial: sem etiquetas abaixo do boneco */
+#view-workout.pf-idle #pfMannequinCard .pf3d-row{display:none!important}
+
+/* Tela do exercício: tudo em uma tela, sem rolagem */
+#view-workout.focus-ex-active{display:flex!important;flex-direction:column;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;gap:4px}
+#view-workout.focus-ex-active #pfStravaStage{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important;position:relative!important}
+#view-workout.focus-ex-active #pfStravaStage.pf-tiny{opacity:0;pointer-events:none}
+#view-workout.focus-ex-active #pfMannequinCard{position:relative}
+#view-workout.focus-ex-active #pfMannequinCard .pf-mannequin-head{position:absolute!important;left:0;right:0;top:0;z-index:3;padding:0 6px!important}
+#view-workout.focus-ex-active #pfMannequinStage{flex:1 1 0!important;height:100%!important}
+#view-workout.focus-ex-active #pfMannequinCard>div:not(.pf-mannequin-head):not(#pfMannequinStage){display:none!important}
+#view-workout.focus-ex-active #exercisesContainer,#view-workout.focus-ex-active .exercise-stage,#view-workout.focus-ex-active .exercise-stage .ex-card{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+#view-workout.focus-ex-active .exercise-stage .ex-card{padding:8px!important;gap:6px!important}
+#view-workout.focus-ex-active .stage-top-bar{display:flex;align-items:center;gap:8px}
+#view-workout.focus-ex-active .stage-top-bar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#view-workout.focus-ex-active .stage-top-bar .finish-workout-btn{width:auto!important;margin:0!important;padding:7px 12px!important;font-size:.76rem!important;min-height:36px;flex:none}
+#view-workout.focus-ex-active .target-summary-strip,#view-workout.focus-ex-active .ex-top .ex-muscle{display:none!important}
+#view-workout.focus-ex-active .stage-top-bar:not(:has(.finish-workout-btn)){display:none!important}
+#view-workout.focus-ex-active .stage-top-bar>span{visibility:hidden}
+#view-workout.focus-ex-active .ex-top{align-items:center;gap:6px;margin:0!important}
+#view-workout.focus-ex-active .ex-top .ex-name{font-size:.95rem!important;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#view-workout.focus-ex-active .ex-actions{gap:4px!important;flex:none}
+#view-workout.focus-ex-active .ex-actions .icon-btn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;order:-1}
+#view-workout.focus-ex-active .ex-top .icon-sq{width:34px;height:34px;min-width:34px;min-height:34px}
+#view-workout.focus-ex-active .ex-top>div:first-child{min-width:0}
+#view-workout.focus-ex-active .ex-top>div:first-child>div:not(.ex-muscle):not(.ex-name){display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;margin-top:3px!important}
+#view-workout.focus-ex-active .ex-top>div:first-child>div:not(.ex-muscle):not(.ex-name)>*{flex:none;font-size:.62rem!important;padding:2px 7px!important}
+
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui{display:flex!important;flex-direction:column;gap:6px!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important;flex:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .sets-table-header{display:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-tiles{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.pf-tile{height:34px;border-radius:10px;border:2px solid transparent;background:var(--surface-2);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0 2px;cursor:pointer;overflow:hidden}
+.pf-tile small{font-size:.56rem;font-weight:800;color:var(--text-muted);white-space:nowrap}
+.pf-tile b{font-size:.76rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-tile.done{background:var(--accent2,#14b8a6);color:#062b27} .pf-tile.done small{color:#062b27}
+.pf-tile.sel{border-color:var(--accent)} .pf-tile.done.sel{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .sets-rows{display:block!important;flex:none!important;height:auto!important;overflow:visible!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .sets-rows .set-log-row{display:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .sets-rows .set-log-row.pf-sel{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:auto auto;gap:6px 8px!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;background:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .set-index-badge,#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .pf-rest-col{display:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-unused{grid-area:1/1;flex-direction:row!important;justify-self:start!important;align-self:center;gap:6px!important;font-size:.82rem;font-weight:900;width:auto!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .set-index-badge::after{content:'série';font-size:.7rem;color:var(--text-muted);order:0}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .pf-rest-col{grid-area:1/2;justify-self:end;flex-direction:row;gap:4px;font-size:.72rem}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .inline-stepper{grid-row:1;height:54px!important;position:relative;padding:14px 2px 0!important;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;justify-content:space-between}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .inline-stepper::before{content:attr(data-label);position:absolute;top:4px;left:0;right:0;text-align:center;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .step-mini-btn{width:40px!important;min-width:40px!important;height:36px!important;min-height:36px!important;font-size:1.3rem}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .inline-num-input{flex:1;min-width:0;width:100%;height:36px!important;min-height:36px!important;font-size:1.35rem!important;font-weight:900;text-align:center}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .row-check-btn{grid-row:2;grid-column:1/-1;justify-self:stretch!important;width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;border-radius:12px!important;font-size:.95rem!important;font-weight:900;background:var(--accent)!important;border:0!important;color:#04131f!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .row-check-btn.checked{background:var(--accent2,#14b8a6)!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .sets-footer-actions{display:none!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui.pf-has-up .sets-footer-actions{display:flex!important;min-height:0!important}
+#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui.pf-has-up .sets-footer-actions .prog-slot *{font-size:.7rem!important;padding:4px 10px!important}
+@media(max-width:359px){#view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .step-mini-btn{width:30px!important;min-width:30px!important} #view-workout.focus-ex-active .exercise-stage .sets-table.pf-sets-ui .pf-sel .inline-num-input{font-size:1.1rem!important}}
 </style>
-<script id="pulsefit-v108-js">
-(function(){var last='';var v=document.getElementById('view-workout');if(!v)return;
-new MutationObserver(function(){requestAnimationFrame(function(){var k=v.classList.contains('focus-ex-active')?String(activeExerciseIndex):'';if(k!==last){last=k;v.scrollTop=0;}});}).observe(document.getElementById('exercisesContainer'),{childList:true});})();
+<script id="pulsefit-v109-js">
+(function(){
+  var view=document.getElementById('view-workout'),box=document.getElementById('exercisesContainer');
+  if(!view||!box)return;
+  var chosen={},doneCount={};
+  function current(){var sp=getActiveSplit();return sp&&sp.exercises&&sp.exercises[activeExerciseIndex];}
+  function paint(){
+    var table=box.querySelector('.sets-table'),ex=current();
+    if(!table||!ex||!view.classList.contains('focus-ex-active'))return;
+    var logs=ex.setLogs||[],rows=table.querySelectorAll('.set-log-row');
+    if(!rows.length||rows.length!==logs.length)return;
+    var done=logs.filter(function(s){return s.done}).length;
+    var sel=chosen[ex.id];
+    // abre na primeira série pendente e avança sozinho ao concluir
+    if(sel===undefined||sel>=logs.length||(done>(doneCount[ex.id]||0)&&logs[sel].done)){
+      var next=logs.findIndex(function(s,i){return !s.done&&(sel===undefined||i>sel)});
+      if(next<0)next=logs.findIndex(function(s){return !s.done});
+      sel=next<0?logs.length-1:next;
+    }
+    chosen[ex.id]=sel;doneCount[ex.id]=done;
+    var tiles=table.querySelector('.pf-tiles');
+    if(!tiles){tiles=document.createElement('div');tiles.className='pf-tiles';table.insertBefore(tiles,table.firstChild);}
+    var n=logs.length;tiles.style.setProperty('--cols',n<=4?n:n<=6?3:n<=8?4:n<=10?5:6);
+    tiles.textContent='';
+    logs.forEach(function(s,i){
+      var b=document.createElement('button');b.type='button';b.className='pf-tile'+(s.done?' done':'')+(i===sel?' sel':'');
+      var tag=rows[i].querySelector('.pf-st');
+      var a=document.createElement('small');a.textContent=(i+1)+'ª'+(tag?' '+tag.textContent:'')+(s.done?' ✓':'');
+      var v=document.createElement('b');v.textContent=n>8?s.reps+'×'+s.weight:s.reps+' × '+s.weight;if(n>10){v.style.fontSize='.66rem';v.style.letterSpacing='-.03em';}
+      b.appendChild(a);b.appendChild(v);
+      b.setAttribute('aria-label','Série '+(i+1)+', '+s.reps+' repetições, '+s.weight+' quilos'+(s.done?', concluída':''));
+      b.onclick=function(){chosen[ex.id]=i;paint();};
+      tiles.appendChild(b);
+    });
+    var unit=ex.repUnit==='seg'?'Segundos':ex.repUnit==='min'?'Minutos':'Repetições';
+    rows.forEach(function(r,i){
+      r.classList.toggle('pf-sel',i===sel);
+      var st=r.querySelectorAll('.inline-stepper');if(st[0])st[0].dataset.label=unit;if(st[1])st[1].dataset.label='Carga (kg)';
+      var c=r.querySelector('.row-check-btn');if(c)c.textContent=logs[i].done?'✓ Concluída (toque para desfazer)':'Concluir '+(i+1)+'ª série · descanso '+((r.querySelector('.pf-rest-col b')||{}).textContent||'');
+    });
+    table.classList.add('pf-sets-ui');
+    table.classList.toggle('pf-has-up',ex.progression==='increase');
+  }
+  function arrange(){
+    var bar=box.querySelector('.stage-top-bar'),fin=box.querySelector('.exercise-stage>.finish-workout-btn');
+    var back=bar&&bar.querySelector('button'),actions=box.querySelector('.ex-actions');
+    if(back&&actions){back.textContent='←';back.setAttribute('aria-label','Voltar ao resumo do treino');back.title='Voltar ao resumo';actions.insertBefore(back,actions.firstChild);}
+    if(bar){
+      if(fin){fin.textContent=/Atualizar/.test(fin.textContent)?'Atualizar':'✓ Finalizar';bar.appendChild(fin);}}
+    var note=box.querySelector('.sets-footer-actions .notes-btn'),acts=box.querySelector('.ex-actions');
+    if(note&&acts)acts.insertBefore(note,acts.firstChild);
+    paint();
+    requestAnimationFrame(fit);
+  }
+  new MutationObserver(arrange).observe(box,{childList:true});
+  // o boneco ocupa o espaço que sobra; some só quando não há altura útil
+  function fit(){var st=document.getElementById('pfStravaStage');if(st)st.classList.toggle('pf-tiny',view.classList.contains('focus-ex-active')&&st.clientHeight<90);}
+  window.addEventListener('resize',function(){requestAnimationFrame(fit);});
+  if(window.ResizeObserver){var ro=new ResizeObserver(fit),st=document.getElementById('pfStravaStage');if(st)ro.observe(st);}
+  arrange();
+})();
 </script>
 </body>
 </html>

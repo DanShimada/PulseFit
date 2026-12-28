@@ -1,6 +1,6 @@
 /* PulseFit PWA — app shell cache. Third-party responses are intentionally not cached. */
 'use strict';
-const CACHE_NAME = 'pulsefit-shell-v108';
+const CACHE_NAME = 'pulsefit-shell-v109';
 const APP_SHELL = [
   './',
   './index.html',
