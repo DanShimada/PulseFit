@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v94</title>
+  <title>PulseFit v95</title>
   <style>
     :root {
       --bg: #000000;
@@ -8719,60 +8719,29 @@ ${promptMeals}`);
           <button type="button" class="icon-btn" onclick="switchDietSubTab('calc')">⚙️ Ajustar Metas</button>
         </div>
 
-        <div class="macro-grid-4">
-          <div class="macro-box">
-            <div class="macro-box-top">
-              <span>🔥 CALORIAS</span>
-              <span>${pct(eatenKcal, tKcal)}%</span>
-            </div>
-            <div class="macro-box-vals">${Math.round(eatenKcal)} / ${Math.round(tKcal)} kcal</div>
-            <div class="macro-box-sub">
-              ${remKcal >= 0 ? `Faltam ${remKcal} kcal` : `Excedeu ${Math.abs(remKcal)} kcal`} • Plano: ${Math.round(planKcal)}
-            </div>
-            <div class="macro-bar-track">
-              <div class="macro-bar-fill" style="width:${pct(eatenKcal, tKcal)}%;background:var(--amber);"></div>
+        <div class="pf-diet-summary">
+          <div class="pf-ring" style="--p:${pct(eatenKcal, tKcal)}" role="img" aria-label="${Math.round(eatenKcal)} de ${Math.round(tKcal)} kcal">
+            <div class="pf-ring-in">
+              <b>${Math.abs(remKcal)}</b>
+              <span>${remKcal >= 0 ? 'kcal restantes' : 'kcal acima'}</span>
+              <small>${Math.round(eatenKcal)} / ${Math.round(tKcal)}</small>
             </div>
           </div>
-
-          <div class="macro-box">
-            <div class="macro-box-top">
-              <span>🥩 PROTEÍNA</span>
-              <span>${pct(eatenProt, tProt)}%</span>
+          <div class="pf-macros">
+            <div class="pf-macro">
+              <div class="pf-macro-top"><span>Proteína</span><b>${fmt1(eatenProt)} / ${fmt1(tProt)} g</b></div>
+              <div class="macro-bar-track"><div class="macro-bar-fill" style="width:${pct(eatenProt, tProt)}%;background:var(--protein);"></div></div>
+              <small>${remProt >= 0 ? `Faltam ${remProt} g` : `Excedeu ${Math.abs(remProt)} g`} • Plano: ${fmt1(planProt)} g</small>
             </div>
-            <div class="macro-box-vals">${fmt1(eatenProt)} / ${fmt1(tProt)} g</div>
-            <div class="macro-box-sub">
-              ${remProt >= 0 ? `Faltam ${remProt} g` : `+${Math.abs(remProt)} g`} • Plano: ${fmt1(planProt)} g
+            <div class="pf-macro">
+              <div class="pf-macro-top"><span>Carboidrato</span><b>${fmt1(eatenCarb)} / ${fmt1(tCarb)} g</b></div>
+              <div class="macro-bar-track"><div class="macro-bar-fill" style="width:${pct(eatenCarb, tCarb)}%;background:var(--carb);"></div></div>
+              <small>${remCarb >= 0 ? `Faltam ${remCarb} g` : `Excedeu ${Math.abs(remCarb)} g`} • Plano: ${fmt1(planCarb)} g</small>
             </div>
-            <div class="macro-bar-track">
-              <div class="macro-bar-fill" style="width:${pct(eatenProt, tProt)}%;background:var(--rose);"></div>
-            </div>
-          </div>
-
-          <div class="macro-box">
-            <div class="macro-box-top">
-              <span>🍚 CARBOIDRATO</span>
-              <span>${pct(eatenCarb, tCarb)}%</span>
-            </div>
-            <div class="macro-box-vals">${fmt1(eatenCarb)} / ${fmt1(tCarb)} g</div>
-            <div class="macro-box-sub">
-              ${remCarb >= 0 ? `Faltam ${remCarb} g` : `+${Math.abs(remCarb)} g`} • Plano: ${fmt1(planCarb)} g
-            </div>
-            <div class="macro-bar-track">
-              <div class="macro-bar-fill" style="width:${pct(eatenCarb, tCarb)}%;background:var(--accent);"></div>
-            </div>
-          </div>
-
-          <div class="macro-box">
-            <div class="macro-box-top">
-              <span>🥑 GORDURA</span>
-              <span>${pct(eatenFat, tFat)}%</span>
-            </div>
-            <div class="macro-box-vals">${fmt1(eatenFat)} / ${fmt1(tFat)} g</div>
-            <div class="macro-box-sub">
-              ${remFat >= 0 ? `Faltam ${remFat} g` : `+${Math.abs(remFat)} g`} • Plano: ${fmt1(planFat)} g
-            </div>
-            <div class="macro-bar-track">
-              <div class="macro-bar-fill" style="width:${pct(eatenFat, tFat)}%;background:var(--green);"></div>
+            <div class="pf-macro">
+              <div class="pf-macro-top"><span>Gordura</span><b>${fmt1(eatenFat)} / ${fmt1(tFat)} g</b></div>
+              <div class="macro-bar-track"><div class="macro-bar-fill" style="width:${pct(eatenFat, tFat)}%;background:var(--fat);"></div></div>
+              <small>${remFat >= 0 ? `Faltam ${remFat} g` : `Excedeu ${Math.abs(remFat)} g`} • Plano: ${fmt1(planFat)} g</small>
             </div>
           </div>
         </div>
@@ -10787,6 +10756,26 @@ html.light-mode{--border:#C3CAD6}
 .pf-pv-n,.food-macro-pills,.food-macro-pills b{font-size:.76rem!important}
 .pf-side-btn{font-size:.75rem!important}
 .nav-btn{font-size:.7rem}
+</style>
+<style id="pf-v95">
+.pf-diet-summary{display:flex;align-items:center;gap:14px}
+.pf-ring{flex:none;width:136px;height:136px;border-radius:50%;background:conic-gradient(var(--amber) calc(var(--p)*1%),var(--surface-2) 0);display:grid;place-items:center}
+.pf-ring-in{width:112px;height:112px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
+.pf-ring-in b{font-size:1.75rem;font-weight:900;font-variant-numeric:tabular-nums}
+.pf-ring-in span{font-size:.68rem;font-weight:800;color:var(--text-muted)}
+.pf-ring-in small{font-size:.68rem;color:var(--text-muted);margin-top:2px}
+.pf-macros{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.pf-macro-top{display:flex;justify-content:space-between;gap:6px;font-size:.74rem;font-weight:800;margin-bottom:3px}
+.pf-macro-top b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-macro small{display:block;font-size:.66rem;color:var(--text-muted);margin-top:2px}
+@media (max-width:359px){.pf-diet-summary{flex-direction:column}.pf-macros{width:100%}}
+/* Ficha: lista mais larga e nomes em até duas linhas */
+#view-workout.pf-idle .pf-ficha-layout{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+#view-workout.pf-idle .pf-pv-it{min-height:54px;flex-shrink:0}
+#view-workout.pf-idle .pf-pv-t b{font-size:.85rem;line-height:1.2;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#view-workout.pf-idle .pf-pv-t small{font-size:.7rem;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#view-workout.pf-idle .pf-mannequin-title{font-size:.6rem!important;text-align:center}
+@media (max-width:359px){#view-workout.pf-idle .pf-pv-go,#view-workout.pf-idle .pf-pv-n{display:none}}
 </style>
 <script id="pf-icons">
 (function(){

@@ -1,7 +1,6 @@
-PULSEFIT PWA v94 — VISUAL RENOVADO (ETAPA 1)
+PULSEFIT PWA v95 — VISUAL (ETAPA 2)
 
 Faça "Exportar Tudo", envie todos os arquivos para a raiz do repositório, aguarde e reabra o app.
 
-- Ícones de linha no menu, no topo e nos botões.
-- Contornos mais discretos.
-- Textos pequenos ampliados.
+- Ficha: lista de exercícios mais larga, nomes em até duas linhas.
+- Dieta: anel de calorias e três barras de macros.
