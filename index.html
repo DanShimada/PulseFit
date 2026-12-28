@@ -11545,19 +11545,17 @@ html body #view-workout.pf-idle .pf-action-row{display:grid!important;grid-auto-
 html body #view-workout.pf-idle .pf-action-row>button{width:100%!important;height:48px!important;min-height:48px!important;margin:0!important;padding:0 8px!important;display:flex;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;font-size:.9rem!important}
 html body #view-workout.pf-idle .pf-action-row>button[style*="display: none"]{display:none!important}
 /* Cores por tipo de série (Válida mantém o tom do sistema) */
-:root{--set-w:#ea580c;--set-r:#7c3aed;--set-d:#db2777;--set-f:#dc2626}
-html body .pf-tile[data-t="w"],html body .pf-tile[data-t="r"],html body .pf-tile[data-t="d"],html body .pf-tile[data-t="f"]{background:var(--tc)!important;color:#fff!important}
+:root{--set-w:#d9a066;--set-r:#9d8bd0;--set-d:#cf8aab;--set-f:#cf7f7f}
+html body .pf-tile[data-t="w"],html body .pf-tile[data-t="r"],html body .pf-tile[data-t="d"],html body .pf-tile[data-t="f"]{background:color-mix(in srgb,var(--tc) 24%,var(--surface-2))!important;color:var(--text)!important}
 .pf-tile[data-t="w"],.set-log-row[data-t="w"]{--tc:var(--set-w)} .pf-tile[data-t="r"],.set-log-row[data-t="r"]{--tc:var(--set-r)} .pf-tile[data-t="d"],.set-log-row[data-t="d"]{--tc:var(--set-d)} .pf-tile[data-t="f"],.set-log-row[data-t="f"]{--tc:var(--set-f)}
-.pf-tile[data-t] small{color:inherit} .pf-tile[data-t="n"] small{color:var(--text-muted)}
+.pf-tile[data-t] small{color:color-mix(in srgb,var(--tc) 70%,var(--text))} .pf-tile[data-t="n"] small{color:var(--text-muted)}
 html body .pf-tile.done[data-t="n"]{background:var(--surface-2)!important;color:var(--text)!important}
 html body .pf-tile.done{box-shadow:inset 0 -4px 0 var(--accent2,#14b8a6)}
 html body .pf-tile.sel{border-color:var(--text)!important}
-html body #view-workout.focus-ex-active .sets-table.pf-sets-ui .set-log-row.pf-sel:not([data-t="n"]) .inline-stepper{background:var(--tc)!important;color:#fff}
-html body #view-workout.focus-ex-active .sets-table.pf-sets-ui .set-log-row.pf-sel:not([data-t="n"]) .inline-stepper :is(input,button),html body #view-workout.focus-ex-active .sets-table.pf-sets-ui .set-log-row.pf-sel:not([data-t="n"]) .inline-stepper::before{color:#fff!important;background:transparent!important}
-.pf-type-sel:has(option[value="w"]:checked){background:var(--set-w)!important;color:#fff!important}
-.pf-type-sel:has(option[value="r"]:checked){background:var(--set-r)!important;color:#fff!important}
-.pf-type-sel:has(option[value="d"]:checked){background:var(--set-d)!important;color:#fff!important}
-.pf-type-sel:has(option[value="f"]:checked){background:var(--set-f)!important;color:#fff!important}
+.pf-type-sel:has(option[value="w"]:checked){background:color-mix(in srgb,var(--set-w) 24%,var(--surface-2))!important;color:var(--text)!important}
+.pf-type-sel:has(option[value="r"]:checked){background:color-mix(in srgb,var(--set-r) 24%,var(--surface-2))!important;color:var(--text)!important}
+.pf-type-sel:has(option[value="d"]:checked){background:color-mix(in srgb,var(--set-d) 24%,var(--surface-2))!important;color:var(--text)!important}
+.pf-type-sel:has(option[value="f"]:checked){background:color-mix(in srgb,var(--set-f) 24%,var(--surface-2))!important;color:var(--text)!important}
 .pf-type-sel option{background:var(--surface);color:var(--text)}
 </style>
 <script id="pf-v110-emoji">
