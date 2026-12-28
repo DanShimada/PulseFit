@@ -1,4 +1,4 @@
-PULSEFIT PWA v98 — BACKUP SEM AVISO A CADA ABERTURA
+PULSEFIT PWA v99 — BACKUP SEM AVISO A CADA ABERTURA
 
 Envie todos os arquivos para a raiz do repositório, aguarde e reabra o app.
 

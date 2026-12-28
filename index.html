@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v98</title>
+  <title>PulseFit v99</title>
   <style>
     :root {
       --bg: #000000;
@@ -3757,8 +3757,8 @@ textarea { min-height: 92px; line-height: 1.45; }
 <style id="pf-nav5">@media(max-width:380px){.nav-btn{font-size:.58rem!important;padding-left:1px!important;padding-right:1px!important}.nav-icon{font-size:1.08rem!important}}</style>
 
 
-<style id="pulsefit-v98-strava-ficha">
-/* ===== PulseFit v98 — Aba Ficha estilo Strava (boneco 3D central + zoom/rotação + bottom sheet arrastável) ===== */
+<style id="pulsefit-v99-strava-ficha">
+/* ===== PulseFit v99 — Aba Ficha estilo Strava (boneco 3D original centralizado + área de arraste maior) ===== */
 #view-workout.pf-idle #pfStravaStage {
   position: relative;
   flex: 1 1 0;
@@ -3772,20 +3772,18 @@ textarea { min-height: 92px; line-height: 1.45; }
   flex-direction: column;
 }
 
-/* Quando o treino NÃO está iniciado, o palco ocupa toda a área acima da nav */
 #view-workout:not(.pf-idle) #pfStravaStage {
   display: none !important;
 }
 
-/* Boneco 3D ocupa o palco central atrás do card arrastável */
+/* Boneco 3D original centralizado no palco, sem alterações no WebGL ou canvas */
 #pfStravaStage .pf-strava-mannequin-wrap {
   position: absolute;
-  inset: 0 0 88px 0;
+  inset: 0 0 108px 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
-  touch-action: none;
   overflow: hidden;
 }
 
@@ -3794,69 +3792,18 @@ textarea { min-height: 92px; line-height: 1.45; }
   flex-direction: column;
   flex: 1 1 0 !important;
   width: 100% !important;
+  max-width: 420px;
   height: 100% !important;
   min-height: 0 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 6px 6px 2px !important;
+  padding: 6px 8px 4px !important;
+  margin: 0 auto;
   overflow: hidden;
 }
 
-#pfStravaStage #pfMannequinStage {
-  position: relative !important;
-  flex: 1 1 0 !important;
-  width: 100% !important;
-  min-height: 0 !important;
-  height: auto !important;
-  touch-action: none !important;
-  cursor: grab;
-  overflow: hidden;
-}
-#pfStravaStage #pfMannequinStage:active {
-  cursor: grabbing;
-}
-
-/* Rotator ocupa o stage; zoom é aplicado no canvas interno para preservar o WebGL 3D */
-#pfStravaStage #pfMannequinRotator {
-  position: absolute !important;
-  inset: 0 !important;
-  transform: none !important;
-  overflow: hidden;
-}
-#pfStravaStage #pfMannequinRotator canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-  transform-origin: center center;
-  transition: transform 0.12s ease-out;
-  will-change: transform;
-}
-
-/* Controles discretos de zoom */
-.pf-zoom-controls {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 15;
-  display: flex;
-  gap: 6px;
-}
-.pf-zoom-controls button {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 999px !important;
-  border: 1px solid var(--border);
-  background: var(--header-bg);
-  color: var(--text);
-  font-weight: 800;
-  font-size: 0.9rem;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-}
-
-/* Bottom Sheet estilo Strava */
+/* Bottom Sheet estilo Strava com área de arraste ampla */
 .pf-strava-sheet {
   position: absolute;
   left: 0;
@@ -3868,7 +3815,7 @@ textarea { min-height: 92px; line-height: 1.45; }
   flex-direction: column;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  border-radius: 22px 22px 0 0;
+  border-radius: 24px 24px 0 0;
   box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -3878,28 +3825,40 @@ textarea { min-height: 92px; line-height: 1.45; }
 }
 
 .pf-sheet-header {
-  padding: 8px 10px 10px;
+  padding: 4px 12px 12px;
   border-bottom: 1px solid var(--border);
-  cursor: ns-resize;
+  cursor: grab;
   touch-action: none;
   flex: none;
   user-select: none;
   -webkit-user-select: none;
 }
+.pf-sheet-header:active {
+  cursor: grabbing;
+}
+
+/* Área de toque ampla para facilitar arrastar para cima e para baixo */
 .pf-sheet-grabber-hit {
-  padding: 4px 0 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 14px 0 12px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  cursor: ns-resize;
+  cursor: grab;
   touch-action: none;
 }
-.pf-sheet-grabber {
-  width: 44px;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+.pf-sheet-grabber-hit:active {
+  cursor: grabbing;
 }
+.pf-sheet-grabber {
+  width: 58px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 65%, transparent);
+}
+
 .pf-sheet-header .pf-action-row {
   display: flex !important;
   gap: 8px;
@@ -3920,7 +3879,7 @@ textarea { min-height: 92px; line-height: 1.45; }
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px;
+  padding: 10px 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -11039,8 +10998,8 @@ html.light-mode{--border:#C3CAD6}
 </script>
 
 
-<script id="pulsefit-v98-strava-ficha-js">
-(function initStravaFichaV98() {
+<script id="pulsefit-v99-strava-ficha-js">
+(function initStravaFichaV99() {
   function mount() {
     if (document.getElementById('pfStravaSheet')) return;
     const workoutView = document.getElementById('view-workout');
@@ -11053,11 +11012,6 @@ html.light-mode{--border:#C3CAD6}
     const stage = document.createElement('div');
     stage.id = 'pfStravaStage';
     stage.innerHTML = `
-      <div class="pf-zoom-controls">
-        <button type="button" id="pfZoomIn" aria-label="Aumentar zoom">+</button>
-        <button type="button" id="pfZoomOut" aria-label="Diminuir zoom">−</button>
-        <button type="button" id="pfZoomReset" aria-label="Resetar zoom">↺</button>
-      </div>
       <div class="pf-strava-mannequin-wrap" id="pfMannequinWrap"></div>
       <aside class="pf-strava-sheet" id="pfStravaSheet">
         <div class="pf-sheet-header" id="pfSheetHeader">
@@ -11076,7 +11030,7 @@ html.light-mode{--border:#C3CAD6}
     const sheetBody = stage.querySelector('#pfSheetBody');
     const sheet = stage.querySelector('#pfStravaSheet');
 
-    // Move o card do boneco 3D intacto (mantendo WebGL/rotação 3D originais!)
+    // Move o card do boneco 3D original intacto (sem zoom/transform extra)
     manCard.style.display = 'flex';
     manWrap.appendChild(manCard);
 
@@ -11084,71 +11038,9 @@ html.light-mode{--border:#C3CAD6}
     sheetHeader.appendChild(actionRow);
     sheetBody.appendChild(preview);
 
-    // --- Zoom no canvas 3D (roda do mouse, pinça 2 dedos e botões + / - / reset) ---
-    let zoom = 1;
-    const MIN_Z = 0.75, MAX_Z = 2.6;
-    const pinchPtrs = new Map();
-    let lastPinchDist = null;
-
-    function getCanvas() {
-      return manCard.querySelector('canvas');
-    }
-    function applyZoom() {
-      const cv = getCanvas();
-      if (cv) cv.style.transform = `scale(${zoom.toFixed(3)})`;
-    }
-
-    manWrap.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      zoom = Math.min(MAX_Z, Math.max(MIN_Z, zoom + (e.deltaY < 0 ? 0.14 : -0.14)));
-      applyZoom();
-    }, { passive: false });
-
-    manWrap.addEventListener('pointerdown', (e) => {
-      pinchPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pinchPtrs.size === 2) {
-        const [a, b] = [...pinchPtrs.values()];
-        lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
-      }
-    }, true);
-
-    manWrap.addEventListener('pointermove', (e) => {
-      if (!pinchPtrs.has(e.pointerId)) return;
-      pinchPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pinchPtrs.size === 2) {
-        const [a, b] = [...pinchPtrs.values()];
-        const d = Math.hypot(b.x - a.x, b.y - a.y);
-        if (lastPinchDist && lastPinchDist > 0) {
-          zoom = Math.min(MAX_Z, Math.max(MIN_Z, zoom * (d / lastPinchDist)));
-          applyZoom();
-        }
-        lastPinchDist = d;
-        e.stopPropagation();
-      }
-    }, true);
-
-    function endPinch(e) {
-      pinchPtrs.delete(e.pointerId);
-      if (pinchPtrs.size < 2) lastPinchDist = null;
-    }
-    manWrap.addEventListener('pointerup', endPinch, true);
-    manWrap.addEventListener('pointercancel', endPinch, true);
-
-    stage.querySelector('#pfZoomIn').addEventListener('click', () => {
-      zoom = Math.min(MAX_Z, zoom + 0.22);
-      applyZoom();
-    });
-    stage.querySelector('#pfZoomOut').addEventListener('click', () => {
-      zoom = Math.max(MIN_Z, zoom - 0.22);
-      applyZoom();
-    });
-    stage.querySelector('#pfZoomReset').addEventListener('click', () => {
-      zoom = 1;
-      applyZoom();
-    });
-
     // --- Bottom Sheet estilo Strava (arrastar suave para expandir/recolher) ---
     let dragging = false;
+    let movedDuringDrag = false;
     let startY = 0;
     let startOffset = 0;
     let currentOffset = 0;
@@ -11157,7 +11049,7 @@ html.light-mode{--border:#C3CAD6}
     function getBounds() {
       const stageH = stage.getBoundingClientRect().height || 520;
       const sheetH = sheet.getBoundingClientRect().height || Math.round(stageH * 0.86);
-      const headerH = sheetHeader.getBoundingClientRect().height || 86;
+      const headerH = sheetHeader.getBoundingClientRect().height || 108;
       return {
         expandedY: 0,
         collapsedY: Math.max(0, sheetH - headerH)
@@ -11177,7 +11069,7 @@ html.light-mode{--border:#C3CAD6}
       setOffset(expanded ? expandedY : collapsedY, animate);
     }
 
-    // Inicializa recolhido (mostrando apenas Zerar, Iniciar treino e + Exercício)
+    // Inicializa recolhido (mostrando apenas a alça + Zerar, Iniciar treino e + Exercício)
     const initTimer = () => snapTo(false, false);
     requestAnimationFrame(initTimer);
     setTimeout(initTimer, 120);
@@ -11185,16 +11077,15 @@ html.light-mode{--border:#C3CAD6}
 
     window.addEventListener('resize', () => snapTo(isExpanded, false));
 
-    // Toque no grabber alterna expandir/recolher
+    // Toque simples na área da alça alterna abrir/fechar
     grabberHit.addEventListener('click', () => {
-      if (Math.abs(currentOffset - startOffset) < 6) {
-        snapTo(!isExpanded, true);
-      }
+      if (!movedDuringDrag) snapTo(!isExpanded, true);
     });
 
     function onDragStart(e) {
       if (e.target.closest('button')) return;
       dragging = true;
+      movedDuringDrag = false;
       startY = e.clientY;
       startOffset = currentOffset;
       try { sheetHeader.setPointerCapture(e.pointerId); } catch (_) {}
@@ -11204,6 +11095,7 @@ html.light-mode{--border:#C3CAD6}
     function onDragMove(e) {
       if (!dragging) return;
       const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) movedDuringDrag = true;
       setOffset(startOffset + dy, false);
     }
 
@@ -11213,8 +11105,8 @@ html.light-mode{--border:#C3CAD6}
       sheet.classList.remove('dragging');
       const dy = e.clientY - startY;
       const { expandedY, collapsedY } = getBounds();
-      if (dy < -24) setOffset(expandedY, true);
-      else if (dy > 24) setOffset(collapsedY, true);
+      if (dy < -20) setOffset(expandedY, true);
+      else if (dy > 20) setOffset(collapsedY, true);
       else snapTo(currentOffset < (expandedY + collapsedY) * 0.5, true);
     }
 
@@ -11223,13 +11115,10 @@ html.light-mode{--border:#C3CAD6}
     sheetHeader.addEventListener('pointerup', onDragEnd);
     sheetHeader.addEventListener('pointercancel', onDragEnd);
 
-    // Recolhe ao sair do modo de foco/exercício
+    // Mantém o estado ao voltar para o resumo da ficha
     const obs = new MutationObserver(() => {
       if (workoutView.classList.contains('pf-idle')) {
-        requestAnimationFrame(() => {
-          snapTo(isExpanded, false);
-          applyZoom();
-        });
+        requestAnimationFrame(() => snapTo(isExpanded, false));
       }
     });
     obs.observe(workoutView, { attributes: true, attributeFilter: ['class'] });
