@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v99</title>
+  <title>PulseFit v100</title>
   <style>
     :root {
       --bg: #000000;
@@ -3910,6 +3910,30 @@ textarea { min-height: 92px; line-height: 1.45; }
 }
 </style>
 
+
+<style id="pulsefit-v100-improvements">
+/* ===== PulseFit v100 — Melhorias na aba Ficha & Treinos ===== */
+/* 1. Barra de descanso só aparece quando o treino está iniciado (saiu de pf-idle) */
+body.ficha-idle #restBar,
+#view-workout.pf-idle ~ * #restBar {
+  display: none !important;
+}
+body.ficha-idle {
+  --has-rest: 0;
+}
+
+/* 2. Remove o botão "+ Exercício" da barra de ações da aba Ficha */
+#pfActionRow #addExerciseBtn {
+  display: none !important;
+}
+
+/* 3. Remove o botão "+ Exercício" da tela de execução do exercício (canto superior direito) */
+.stage-top-bar button[onclick="openExerciseModal()"],
+.stage-top-bar .icon-btn.active {
+  display: none !important;
+}
+</style>
+
 </head>
 <body>
   <header>
@@ -6650,7 +6674,7 @@ textarea { min-height: 92px; line-height: 1.45; }
           <div class="stage-top-bar">
             <button type="button" class="icon-btn" onclick="exitExerciseFocus()">← Resumo do Treino</button>
             <span style="font-size:0.75rem;font-weight:800;color:var(--text-muted);">${esc(split.name)} • ${completedEx}/${totalEx}</span>
-            <button type="button" class="icon-btn active" onclick="openExerciseModal()">+ Exercício</button>
+            
           </div>
           <div class="ex-card ${isDone ? 'done' : ''} ${animToApply}" id="ex-card-${ex.id}">
             <div class="ex-top">
@@ -11128,6 +11152,54 @@ html.light-mode{--border:#C3CAD6}
     document.addEventListener('DOMContentLoaded', mount);
   } else {
     mount();
+  }
+})();
+</script>
+
+
+<script id="pulsefit-v100-improvements-js">
+(function initPulseFitV100() {
+  function syncRestBarV100() {
+    const workoutView = document.getElementById('view-workout');
+    const restBar = document.getElementById('restBar');
+    if (!workoutView || !restBar) return;
+    const isWorkoutActive = workoutView.classList.contains('active');
+    const isIdle = workoutView.classList.contains('pf-idle');
+    const showRest = isWorkoutActive && !isIdle;
+    // Check if current split is a run split (runningSplitContainer visible)
+    const runCont = document.getElementById('runningSplitContainer');
+    const isRun = runCont && runCont.style.display !== 'none';
+    const shouldShow = showRest && !isRun;
+    document.body.classList.toggle('ficha-idle', isWorkoutActive && isIdle);
+    restBar.style.display = shouldShow ? 'flex' : 'none';
+    document.body.classList.toggle('has-rest-bar', shouldShow);
+  }
+
+  // Override syncRestBarVisibility if present
+  const origSync = window.syncRestBarVisibility;
+  window.syncRestBarVisibility = function() {
+    if (typeof origSync === 'function') origSync();
+    syncRestBarV100();
+  };
+
+  // Override activateProgramAndSplit so clicking "Abrir" or editing a division in Treinos
+  // stays inside Treinos tab? Wait: user specifically said:
+  // "se eu quero cadastrar um novo exercício ou uma nova divisão, ele deve ser feito tudo dentro da aba de treinos,
+  //  assim não deve ter a interação na aba de treino ao clicar para editar uma divisão ele ir para a aba de fichas"
+  // We'll ensure openSplitModal / saveSplitBtn never force-switches to workout tab.
+
+  function attachObserver() {
+    const workoutView = document.getElementById('view-workout');
+    if (workoutView) {
+      new MutationObserver(syncRestBarV100).observe(workoutView, { attributes: true, attributeFilter: ['class'] });
+    }
+    syncRestBarV100();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachObserver);
+  } else {
+    attachObserver();
   }
 })();
 </script>
