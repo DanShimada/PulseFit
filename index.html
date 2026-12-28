@@ -9717,7 +9717,15 @@ ${promptMeals}`);
   }
   function draw() {
     if (!canvas || !canvas.clientWidth) return;
-    if (!gl && !initGL()) { gl = null; canvas.parentNode.dataset.err = '1'; return; }
+    if (!gl && !initGL()) {
+      gl = null;
+      const host = canvas && canvas.parentNode;
+      if (host) {
+        host.dataset.err = '1';
+        host.setAttribute('aria-label', 'Não foi possível iniciar a visualização 3D neste navegador.');
+      }
+      return;
+    }
     const d = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(canvas.clientWidth*d), H = Math.round(canvas.clientHeight*d);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const cs = getComputedStyle(document.documentElement);
@@ -9783,8 +9791,11 @@ ${promptMeals}`);
   }
   function setup() {
     if (canvas) return;
-    const stage = document.getElementById('pfMannequinStage'), rot = document.getElementById('pfMannequinRotator');
-    const head = card.querySelector('.pf-mannequin-head');
+    const stage = document.getElementById('pfMannequinStage');
+    const rot = document.getElementById('pfMannequinRotator');
+    const cardEl = document.getElementById('pfMannequinCard');
+    if (!stage || !rot || !cardEl) return;
+    const head = cardEl.querySelector('.pf-mannequin-head');
     if (head && !head.querySelector('.pf-mannequin-zoom-controls')) {
       const controls = document.createElement('div'); controls.className = 'pf-mannequin-zoom-controls';
       controls.innerHTML = '<button type="button" aria-label="Diminuir zoom">−</button><button type="button" aria-label="Aumentar zoom">+</button><button type="button" aria-label="Restaurar enquadramento">↺</button>';
@@ -9796,7 +9807,7 @@ ${promptMeals}`);
     const st = document.createElement('style');
     st.textContent = `#pfMannequinStage{position:relative;flex:1 1 0!important;width:100%;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;cursor:pointer;touch-action:pan-y}
       #pfMannequinRotator{position:absolute;inset:0;transform:none!important;opacity:1!important}
-      #pfMannequinStage [data-err]::after{content:'Este aparelho não conseguiu exibir o boneco 3D.';color:var(--text-muted);font-size:.75rem}
+      #pfMannequinStage [data-err]::after{content:'Não foi possível iniciar o boneco 3D. Reabra a ficha ou atualize o navegador.';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--text-muted);font-size:.75rem;line-height:1.4}
       #pfMannequinRotator canvas{display:block;width:100%;height:100%}
       .pf3d-row[hidden]{display:none!important}
       .pf3d-row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:6px}
