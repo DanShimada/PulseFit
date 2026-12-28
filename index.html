@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v96</title>
+  <title>PulseFit v93</title>
   <style>
     :root {
       --bg: #000000;
@@ -4056,6 +4056,12 @@ textarea { min-height: 92px; line-height: 1.45; }
           📋 Copiar Prompt para o Gemini (Treino + Dieta JSON)
         </button>
         <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-weight:800;font-size:.85rem">Backup automático no celular</div>
+          <div id="pfBkStatus" style="font-size:.76rem;color:var(--text-muted)"></div>
+          <button type="button" class="btn-block btn-ghost" id="pfBkBtn">📁 Escolher pasta</button>
+          <button type="button" class="btn-block btn-ghost" id="pfBkChange" hidden>📁 Escolher outra pasta</button>
+        </div>
       </div>
     </section>
 
@@ -4118,6 +4124,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     <div class="fixed-ex-dock-inner" id="fixedExDockInner"></div>
   </div>
 
+  <button type="button" id="pfBkBar" hidden style="flex:none;margin:4px auto 0;padding:8px 14px;border-radius:999px;border:0;background:#b45309;color:#fff;font-weight:800;font-size:.74rem">⚠️ Backup pausado: toque para reativar</button>
   <nav>
     <button class="nav-btn active" data-tab="workout">
       <span class="nav-icon">🏋️</span>
@@ -7853,6 +7860,7 @@ textarea { min-height: 92px; line-height: 1.45; }
             renderProgramsManager();
             renderCalendarView();
             showToast('Backup restaurado com sucesso!', 'success');
+            setTimeout(() => location.reload(), 1200);
           }
         } catch (err) {
           showToast('Arquivo inválido.', 'warning');
@@ -9681,21 +9689,13 @@ ${promptMeals}`);
   const ov=document.createElement('div');ov.id='tmOv';document.body.appendChild(ov);
   const ed=document.createElement('div');ed.id='tmEd';document.body.appendChild(ed);
   const TM_TYPES=[['a','Aquecimento'],['w','Trabalho'],['r','Descanso'],['s','Tiro / Sprint'],['f','Corrida forte'],['m','Corrida moderada'],['t','Trote'],['c','Caminhada'],['ra','Recup. ativa'],['h','Subida / Rampa'],['e','Exercício'],['d','Desaquecimento']];
-  let Q=null,D=null,tmFluidRaf=0;
-  function tmFluidFrame(){
-    if(!Q||Q.p){tmFluidRaf=0;return;}
-    const step=Q.steps[Q.i],liq=ov.querySelector('.pf-ov-liquid');
-    if(liq&&step&&step[1]>0){const ratio=Math.max(0,Math.min(1,(Q.end-Date.now())/(step[1]*1000)));liq.style.height=(ratio*100).toFixed(3)+'%';}
-    tmFluidRaf=requestAnimationFrame(tmFluidFrame);
-  }
-  function tmFluidStart(){if(!tmFluidRaf&&Q&&!Q.p)tmFluidRaf=requestAnimationFrame(tmFluidFrame)}
-  function tmFluidStop(){if(tmFluidRaf){cancelAnimationFrame(tmFluidRaf);tmFluidRaf=0}}
+  let Q=null,D=null;
   function beep(long){if(typeof soundEnabled!=='undefined'&&!soundEnabled)return;try{navigator.vibrate&&navigator.vibrate(long?[200,100,200]:120);const c=window.__tmAC||(window.__tmAC=new(window.AudioContext||window.webkitAudioContext)());c.resume&&c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=long?660:880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(long?.6:.18))}catch(e){}}
-  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();tmFluidStart();pfCue(steps[0][2],steps[0][0])}
+  function start(title,steps){steps=steps.filter(s=>s[1]>0);if(!steps.length)return;stop();Q={title,steps,i:0,end:Date.now()+steps[0][1]*1e3,left:steps[0][1],p:0,total:steps.reduce((a,s)=>a+s[1],0)};Q.iv=setInterval(tick,200);try{typeof requestWakeLock=='function'&&requestWakeLock(true)}catch(e){}draw();;pfCue(steps[0][2],steps[0][0])}
   function tick(){if(!Q||Q.p)return;if(Date.now()>=Q.end){advance();return}const l=Math.ceil((Q.end-Date.now())/1e3);if(l<=3&&l>0&&l!==Q.left)beep();if(l!==Q.left){Q.left=l;draw()}}
   function advance(){const now=Date.now();while(Q.end<=now){if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.end+=Q.steps[Q.i][1]*1e3}Q.left=Math.ceil((Q.end-now)/1e3);draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();tmFluidStart();pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
-  function stop(){tmFluidStop();if(Q){clearInterval(Q.iv);Q=null}ov.style.display='none'}
+  function next(){if(!Q)return;if(++Q.i>=Q.steps.length){pfCue('fim');stop();typeof showToast=='function'&&showToast('Cronômetro concluído! 🎉','success',2200);return}Q.left=Q.steps[Q.i][1];Q.end=Date.now()+Q.left*1e3;Q.ms=Q.left*1e3;draw();;pfCue(Q.steps[Q.i][2],Q.steps[Q.i][0])}
+  function stop(){if(Q){clearInterval(Q.iv);Q=null}ov.style.display='none'}
   function draw(){const c=Q.steps[Q.i],nx=Q.steps[Q.i+1],done=Q.steps.slice(0,Q.i).reduce((a,s)=>a+s[1],0)+(c[1]-Q.left);
     ov.style.display='flex';ov.dataset.k=c[2]||'w';
     let liq=ov.querySelector('.pf-ov-liquid');
@@ -9707,7 +9707,7 @@ ${promptMeals}`);
     body.innerHTML=`<div style="width:100%"><div class=t1>${E(Q.title)} · etapa ${Q.i+1}/${Q.steps.length}</div></div>
     <div class=mid><div class=lb>${E(c[0])}</div><div class=n>${fm(Q.left)}</div>${nx?`<div class=nx>Próximo: ${E(nx[0])} · ${fm(nx[1])}</div>`:'<div class=nx>Última etapa</div>'}${Q.p?'<div class=nx style="font-weight:800">PAUSADO</div>':''}</div>
     <div style="display:flex;flex-direction:column;align-items:center"><div class=t1>Restante ${fm(Q.total-done)}</div><div class=oc><button onclick="tmPause()" aria-label="Pausar">${Q.p?'▶':'⏸'}</button><button onclick="tmNext()" aria-label="Pular">⏭</button><button onclick="tmStop()" aria-label="Parar">✕</button></div></div>`}
-  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;tmFluidStart();}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;tmFluidStop();}draw()};
+  window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;}draw()};
   window.tmNext=()=>next();window.tmStop=()=>stop();
   document.addEventListener('visibilitychange',()=>{if(Q&&!Q.p&&document.visibilityState=='visible')tick()});
   window.tmRun=id=>{const t=TM.find(x=>x.id==id),f=flat(t);if(t.pre>0)f.unshift(['Preparar',+t.pre,'p']);start(t.n,f)};
@@ -10579,133 +10579,6 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 @keyframes pf-fade { from { opacity: 0 } }
 @keyframes pf-sheet { from { transform: translateY(48px); opacity: 0 } }
 @keyframes pf-rise { from { transform: translateY(14px); opacity: 0 } }
-
-
-    /* ===== v95: Tank Dynamic Smooth — animação aplicada aos três tanques reais ===== */
-    .run-tank-liquid,
-    #tmOv .pf-ov-liquid,
-    .rest-bar .pf-bar-liquid {
-      isolation: isolate;
-    }
-
-    /* Tanque de corrida da aba Ficha */
-    .run-wave-layer {
-      left: -50% !important;
-      right: auto !important;
-      width: 200% !important;
-      will-change: transform;
-      transform: translate3d(0,0,0);
-    }
-    .run-wave-layer.wave-back {
-      animation: pfTankWaveBack 8.4s linear infinite !important;
-      animation-play-state: running !important;
-      opacity: .42;
-    }
-    .run-wave-layer.wave-front {
-      animation: pfTankWaveFront 5.2s linear infinite !important;
-      animation-play-state: running !important;
-      opacity: .94;
-    }
-    .run-tank-liquid::after,
-    #tmOv .pf-ov-liquid::after,
-    .rest-bar .pf-bar-liquid::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: .32;
-      background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.14) 42%, rgba(255,255,255,.025) 54%, transparent 76%);
-      background-size: 220% 100%;
-      animation: pfFluidSheen 9s ease-in-out infinite;
-      mix-blend-mode: screen;
-    }
-
-    /* Cronômetro por etapas em tela cheia (#tmOv) */
-    #tmOv .pf-ov-wave-back,
-    #tmOv .pf-ov-wave-front {
-      left: -50% !important;
-      right: auto !important;
-      width: 200% !important;
-      will-change: transform;
-      transform: translate3d(0,0,0);
-    }
-    #tmOv .pf-ov-wave-back {
-      animation: pfTankWaveBack 8.4s linear infinite !important;
-      animation-play-state: running !important;
-      opacity: .42;
-    }
-    #tmOv .pf-ov-wave-front {
-      animation: pfTankWaveFront 5.2s linear infinite !important;
-      animation-play-state: running !important;
-      opacity: .94;
-    }
-
-    /* Descanso no topo da Ficha: onda acompanha a superfície do líquido */
-    .rest-bar .pf-bar-wave {
-      left: -50% !important;
-      right: auto !important;
-      width: 200% !important;
-      height: 18px !important;
-      top: -15px !important;
-      bottom: auto !important;
-      animation: pfRestWaveFront 5.8s linear infinite !important;
-      animation-play-state: running !important;
-      will-change: transform;
-      transform: translate3d(0,0,0);
-    }
-    .rest-bar .pf-bar-liquid::before {
-      content: "";
-      position: absolute;
-      left: -50%;
-      top: -11px;
-      width: 200%;
-      height: 16px;
-      pointer-events: none;
-      opacity: .38;
-      background-color: color-mix(in srgb, var(--rest-accent, var(--accent)) 72%, white);
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='17' viewBox='0 0 240 17'%3E%3Cpath d='M0,10 C40,0 80,0 120,10 C160,20 200,20 240,10 L240,17 L0,17 Z' fill='%23000'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='17' viewBox='0 0 240 17'%3E%3Cpath d='M0,10 C40,0 80,0 120,10 C160,20 200,20 240,10 L240,17 L0,17 Z' fill='%23000'/%3E%3C/svg%3E");
-      -webkit-mask-repeat: repeat-x;
-      mask-repeat: repeat-x;
-      -webkit-mask-size: 240px 17px;
-      mask-size: 240px 17px;
-      animation: pfRestWaveBack 8.6s linear infinite;
-      animation-play-state: running !important;
-      will-change: transform;
-    }
-
-    @keyframes pfTankWaveFront {
-      from { transform: translate3d(0,0,0); }
-      to { transform: translate3d(-240px,1px,0); }
-    }
-    @keyframes pfTankWaveBack {
-      from { transform: translate3d(-240px,0,0); }
-      to { transform: translate3d(0,-1px,0); }
-    }
-    @keyframes pfRestWaveFront {
-      from { transform: translate3d(0,0,0); }
-      to { transform: translate3d(-240px,0,0); }
-    }
-    @keyframes pfRestWaveBack {
-      from { transform: translate3d(-240px,0,0); }
-      to { transform: translate3d(0,0,0); }
-    }
-    @keyframes pfFluidSheen {
-      0%,100% { background-position: 120% 0; opacity: .22; }
-      50% { background-position: -20% 0; opacity: .48; }
-    }
-    /* v96: movimento líquido permanece ativo mesmo com "reduzir animações" do sistema. */
-    @media (prefers-reduced-motion: reduce) {
-      .run-wave-layer.wave-back { animation: pfTankWaveBack 8.4s linear infinite !important; animation-play-state: running !important; }
-      .run-wave-layer.wave-front { animation: pfTankWaveFront 5.2s linear infinite !important; animation-play-state: running !important; }
-      #tmOv .pf-ov-wave-back { animation: pfTankWaveBack 8.4s linear infinite !important; animation-play-state: running !important; }
-      #tmOv .pf-ov-wave-front { animation: pfTankWaveFront 5.2s linear infinite !important; animation-play-state: running !important; }
-      .rest-bar .pf-bar-wave { animation: pfRestWaveFront 5.8s linear infinite !important; animation-play-state: running !important; }
-      .rest-bar .pf-bar-liquid::before { animation: pfRestWaveBack 8.6s linear infinite !important; animation-play-state: running !important; }
-      .run-tank-liquid::after, #tmOv .pf-ov-liquid::after, .rest-bar .pf-bar-liquid::after { animation: pfFluidSheen 9s ease-in-out infinite !important; animation-play-state: running !important; }
-    }
-
 </style>
 <script id="pf-motion-js">
 (function(){
@@ -10794,6 +10667,109 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 })();
 </script>
 
+<script id="pf-autobackup">
+/* Backup automático em arquivo: <pasta escolhida>/PulseFit/Backup/pulsefit-backup.json */
+(function(){
+  'use strict';
+  const FILE='pulsefit-backup.json', PREV='pulsefit-backup-anterior.json', SAFE='pulsefit-backup-antes-de-conectar.json';
+  const KEYS=['pulsefit_unified_v1','pulsefit_timers_v4','pulsefit_sound_v1','pulsefit_theme','pulsefit_split_color_theme',THEME_KEY];
+  const supported='showDirectoryPicker' in window;
+  let dir=null, state=supported?'off':'unsupported', timer=0, chain=Promise.resolve(), savedAt='', connecting=false;
+
+  const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('pulsefit-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  const idb=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=()=>{d.close();no(t.error)};});};
+
+  function snapshot(){
+    let timers=[];try{timers=JSON.parse(localStorage.getItem('pulsefit_timers_v4')||'[]')||[];}catch(e){}
+    return JSON.stringify({...appState,_timers:timers,_theme:currentTheme,_soundEnabled:soundEnabled,_savedAt:new Date().toISOString()},null,2);
+  }
+  async function read(name){try{const f=await (await dir.getFileHandle(name)).getFile();return {text:await f.text(),date:new Date(f.lastModified)};}catch(e){if(e.name==='NotFoundError')return null;throw e;}}
+  async function put(name,text){const w=await (await dir.getFileHandle(name,{create:true})).createWritable();await w.write(text);await w.close();}
+
+  function render(){
+    const txt={unsupported:'Este navegador não permite gravar o arquivo. Use o Chrome atualizado.',off:'Desativado. Seus dados estão apenas no navegador.',
+      on:'✅ Salvando em PulseFit/Backup/'+FILE+(savedAt?' · último às '+savedAt:''),locked:'⚠️ Pausado: toque em Reativar para autorizar o arquivo.',error:'⚠️ Não foi possível gravar. Toque em Reativar ou escolha a pasta de novo.'}[state];
+    const s=document.getElementById('pfBkStatus');if(s)s.textContent=txt;
+    const b=document.getElementById('pfBkBtn');if(b){b.hidden=!supported;b.textContent=state==='off'?'📁 Escolher pasta':(state==='on'?'📁 Trocar pasta':'🔓 Reativar');}
+    const c=document.getElementById('pfBkChange');if(c)c.hidden=!(state==='locked'||state==='error');
+    const bar=document.getElementById('pfBkBar');if(bar)bar.hidden=!(state==='locked'||state==='error');
+  }
+
+  function save(){
+    clearTimeout(timer);timer=0;
+    chain=chain.then(async()=>{
+      if(!dir||(state!=='on'&&state!=='error'))return;
+      try{
+        if(await dir.queryPermission({mode:'readwrite'})!=='granted'){state='locked';render();return;}
+        // no primeiro salvamento do dia, guarda a versão anterior
+        const old=await read(FILE);
+        if(old&&old.text&&old.date.toDateString()!==new Date().toDateString())await put(PREV,old.text);
+        await put(FILE,snapshot());
+        savedAt=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});state='on';
+      }catch(e){state='error';}
+      render();
+    });
+    return chain;
+  }
+  const schedule=()=>{if(!dir||connecting)return;clearTimeout(timer);timer=setTimeout(save,800);};
+
+  const setItem=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){setItem.call(this,k,v);if(this===window.localStorage&&KEYS.includes(k))schedule();};
+
+  function restore(data){
+    if(Array.isArray(data._timers))setItem.call(localStorage,'pulsefit_timers_v4',JSON.stringify(data._timers));
+    if(data._theme)applyTheme(data._theme,false);
+    if(typeof data._soundEnabled==='boolean'){soundEnabled=data._soundEnabled;setItem.call(localStorage,'pulsefit_sound_v1',soundEnabled?'1':'0');}
+    const clean={...data};delete clean._timers;delete clean._theme;delete clean._soundEnabled;delete clean._savedAt;
+    appState=clean;ensureDietAndWeightState();saveData();
+  }
+
+  async function choose(){
+    let picked;
+    try{picked=await window.showDirectoryPicker({id:'pulsefit',mode:'readwrite'});}
+    catch(e){if(e.name!=='AbortError')showToast('O Android não liberou essa pasta. Crie a pasta PulseFit e selecione-a.','warning',5000);return;}
+    connecting=true;
+    try{
+      let target=picked;
+      if(picked.name!=='Backup'){
+        if(picked.name!=='PulseFit')target=await target.getDirectoryHandle('PulseFit',{create:true});
+        target=await target.getDirectoryHandle('Backup',{create:true});
+      }
+      dir=target;
+      const old=await read(FILE);
+      let restored=false;
+      if(old&&old.text){
+        await put(SAFE,old.text); // nada é sobrescrito sem cópia
+        let data=null;try{data=JSON.parse(old.text);}catch(e){}
+        if(data&&Array.isArray(data.programs)&&confirm('Já existe um backup nesta pasta, de '+old.date.toLocaleString('pt-BR')+'.\n\nOK: restaurar esse backup no app.\nCancelar: manter os dados atuais do app.')){restore(data);restored=true;}
+      }
+      await idb('readwrite',o=>o.put(dir,'dir'));
+      state='on';await save();
+      if(state==='on')showToast(restored?'Backup restaurado.':'Backup automático ativado.','success',2500);
+      if(restored)setTimeout(()=>location.reload(),1200);
+    }catch(e){state='error';showToast('Não foi possível usar essa pasta.','warning',4000);}
+    finally{connecting=false;render();}
+  }
+  async function reactivate(){
+    try{if(await dir.requestPermission({mode:'readwrite'})==='granted'){state='on';await save();}else{state='locked';}}catch(e){state='error';}
+    render();
+  }
+
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#pfBkChange'))choose();
+    else if(e.target.closest('#pfBkBtn,#pfBkBar')){(state==='locked'||state==='error')?reactivate():choose();}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&timer)save();});
+
+  (async()=>{
+    if(supported){
+      try{dir=await idb('readonly',o=>o.get('dir'))||null;if(dir){state=await dir.queryPermission({mode:'readwrite'})==='granted'?'on':'locked';if(state==='on')save();}}catch(e){dir=null;}
+      try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+    }
+    render();
+  })();
+})();
+</script>
 <script id="pulsefit-pwa-boot">
 (function(){
   'use strict';
