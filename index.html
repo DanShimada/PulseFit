@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v95</title>
+  <title>PulseFit v96</title>
   <style>
     :root {
       --bg: #000000;
@@ -4124,7 +4124,7 @@ textarea { min-height: 92px; line-height: 1.45; }
     <div class="fixed-ex-dock-inner" id="fixedExDockInner"></div>
   </div>
 
-  <button type="button" id="pfBkBar" hidden style="flex:none;margin:4px auto 0;padding:8px 14px;border-radius:999px;border:0;background:#b45309;color:#fff;font-weight:800;font-size:.74rem">⚠️ Backup pausado: toque para reativar</button>
+  <div id="pfBkBar" hidden style="flex:none;margin:4px auto 0;display:flex;align-items:center;border-radius:999px;background:#b45309;color:#fff;font-weight:800;font-size:.74rem;cursor:pointer"><span style="padding:8px 4px 8px 14px">Backup há mais de 7 dias: toque para salvar</span><button type="button" id="pfBkLater" aria-label="Lembrar depois" style="background:none;border:0;color:#fff;padding:8px 14px;font-weight:800">✕</button></div>
   <nav>
     <button class="nav-btn active" data-tab="workout">
       <span class="nav-icon">🏋️</span>
@@ -10655,13 +10655,17 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
   async function read(name){try{const f=await (await dir.getFileHandle(name)).getFile();return {text:await f.text(),date:new Date(f.lastModified)};}catch(e){if(e.name==='NotFoundError')return null;throw e;}}
   async function put(name,text){const w=await (await dir.getFileHandle(name,{create:true})).createWritable();await w.write(text);await w.close();}
 
+  const lastSave=()=>Number(localStorage.getItem('pf_bk_last'))||0;
+
   function render(){
     const txt={unsupported:'Este navegador não permite gravar o arquivo. Use o Chrome atualizado.',off:'Desativado. Seus dados estão apenas no navegador.',
       on:'✅ Salvando em PulseFit/Backup/'+FILE+(savedAt?' · último às '+savedAt:''),locked:'⚠️ Pausado: toque em Reativar para autorizar o arquivo.',error:'⚠️ Não foi possível gravar. Toque em Reativar ou escolha a pasta de novo.'}[state];
     const s=document.getElementById('pfBkStatus');if(s)s.textContent=txt;
-    const b=document.getElementById('pfBkBtn');if(b){b.hidden=!supported;b.textContent=state==='off'?'📁 Escolher pasta':(state==='on'?'📁 Trocar pasta':'🔓 Reativar');}
+    const b=document.getElementById('pfBkBtn');if(b){b.hidden=!supported;b.textContent=state==='off'?'📁 Escolher pasta':(state==='on'?'📁 Trocar pasta':'💾 Salvar backup agora');}
     const c=document.getElementById('pfBkChange');if(c)c.hidden=!(state==='locked'||state==='error');
-    const bar=document.getElementById('pfBkBar');if(bar)bar.hidden=!(state==='locked'||state==='error');
+    const bar=document.getElementById('pfBkBar');
+    if(bar)bar.hidden=!((state==='locked'||state==='error')&&Date.now()-lastSave()>7*864e5&&localStorage.getItem('pf_bk_snooze')!==new Date().toDateString());
+    if(s&&state==='locked'){const t=lastSave();s.textContent='Seus dados estão salvos no app. Arquivo atualizado em '+(t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—')+'.';}
   }
 
   function save(){
@@ -10674,7 +10678,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
         const old=await read(FILE);
         if(old&&old.text&&old.date.toDateString()!==new Date().toDateString())await put(PREV,old.text);
         await put(FILE,snapshot());
-        savedAt=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});state='on';
+        localStorage.setItem('pf_bk_last',String(Date.now()));savedAt=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});state='on';
       }catch(e){state='error';}
       render();
     });
@@ -10724,7 +10728,13 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
     render();
   }
 
+  // ao finalizar o treino, o mesmo toque autoriza e atualiza o arquivo
   document.addEventListener('click',e=>{
+    if(dir&&state==='locked'&&e.target.closest('#runFinishBtn,[onclick*="finishCurrentWorkout"]'))reactivate();
+  },true);
+
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#pfBkLater')){localStorage.setItem('pf_bk_snooze',new Date().toDateString());render();return;}
     if(e.target.closest('#pfBkChange'))choose();
     else if(e.target.closest('#pfBkBtn,#pfBkBar')){(state==='locked'||state==='error')?reactivate():choose();}
   });
@@ -10732,7 +10742,7 @@ body.has-rest-bar .rest-bar .mini-btn{min-height:38px;padding-top:4px;padding-bo
 
   (async()=>{
     if(supported){
-      try{dir=await idb('readonly',o=>o.get('dir'))||null;if(dir){state=await dir.queryPermission({mode:'readwrite'})==='granted'?'on':'locked';if(state==='on')save();}}catch(e){dir=null;}
+      try{dir=await idb('readonly',o=>o.get('dir'))||null;if(dir){state=await dir.queryPermission({mode:'readwrite'})==='granted'?'on':'locked';if(!lastSave())localStorage.setItem('pf_bk_last',String(Date.now()));if(state==='on')save();}}catch(e){dir=null;}
       try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
     }
     render();
@@ -10757,7 +10767,7 @@ html.light-mode{--border:#C3CAD6}
 .pf-side-btn{font-size:.75rem!important}
 .nav-btn{font-size:.7rem}
 </style>
-<style id="pf-v95">
+<style id="pf-v95">#pfBkBar[hidden]{display:none!important}
 .pf-diet-summary{display:flex;align-items:center;gap:14px}
 .pf-ring{flex:none;width:136px;height:136px;border-radius:50%;background:conic-gradient(var(--amber) calc(var(--p)*1%),var(--surface-2) 0);display:grid;place-items:center}
 .pf-ring-in{width:112px;height:112px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}

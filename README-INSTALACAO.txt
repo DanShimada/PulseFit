@@ -1,6 +1,7 @@
-PULSEFIT PWA v95 — VISUAL (ETAPA 2)
+PULSEFIT PWA v96 — BACKUP SEM AVISO A CADA ABERTURA
 
-Faça "Exportar Tudo", envie todos os arquivos para a raiz do repositório, aguarde e reabra o app.
+Envie todos os arquivos para a raiz do repositório, aguarde e reabra o app.
 
-- Ficha: lista de exercícios mais larga, nomes em até duas linhas.
-- Dieta: anel de calorias e três barras de macros.
+- O aviso só aparece se o arquivo ficar mais de 7 dias sem atualização (pode ser adiado).
+- Ao finalizar o treino, o app pede a autorização e atualiza o arquivo.
+- Para salvar a qualquer momento: Treinos > Salvar backup agora.
