@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./pf-apple-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./pf-icon-192.png" />
-  <title>PulseFit v100</title>
+  <title>PulseFit v115</title>
   <style>
     :root {
       --bg: #000000;
@@ -4010,6 +4010,24 @@ body.ficha-idle {
  #view-workout.focus-ex-active .exercise-stage .row-check-btn{min-width:29px!important;min-height:29px!important;width:29px!important;height:29px!important}
 }
 @media(max-height:680px){#view-workout.focus-ex-active #pfStravaStage{flex-basis:118px!important;height:118px!important}}
+</style>
+
+<style id="pf-v115-selected-split-color">
+/* A série selecionada sempre usa a cor configurada para a divisão ativa. */
+html body #view-workout.focus-ex-active .pf-tile.sel,
+html body #view-workout .pf-tile.sel{
+  border:2px solid var(--pf-split-color,var(--accent))!important;
+  background:color-mix(in srgb,var(--pf-split-color,var(--accent)) 30%,var(--surface-2))!important;
+  color:var(--text)!important;
+  box-shadow:0 0 0 1px var(--pf-split-color,var(--accent))!important;
+}
+html body #view-workout.focus-ex-active .pf-tile.done.sel,
+html body #view-workout .pf-tile.done.sel{
+  border-color:var(--pf-split-color,var(--accent))!important;
+  background:color-mix(in srgb,var(--pf-split-color,var(--accent)) 30%,var(--surface-2))!important;
+  color:var(--text)!important;
+  box-shadow:0 0 0 1px var(--pf-split-color,var(--accent))!important;
+}
 </style>
 </head>
 <body>
@@ -11624,5 +11642,111 @@ html body .pf-tile.sel{border-color:var(--text)!important}
   walk(document.body);
 })();
 </script>
+
+<style id="pf-v113-series-polish">
+/* Série concluída: o card inteiro recebe o verde */
+#view-workout.focus-ex-active .set-log-row.pf-done,
+#view-workout.focus-ex-active .set-log-row.done,
+#view-workout.focus-ex-active .set-log-row:has(.row-check-btn[aria-pressed="true"]){
+  background:linear-gradient(135deg,rgba(34,197,94,.23),rgba(34,197,94,.12))!important;
+  border-color:rgba(34,197,94,.72)!important;
+  box-shadow:inset 0 0 0 1px rgba(34,197,94,.16)!important;
+}
+#view-workout.focus-ex-active .pf-tile.done{
+  background:rgba(34,197,94,.24)!important;color:#d9ffe4!important;
+  box-shadow:inset 0 0 0 1px rgba(34,197,94,.5)!important;
+}
+#view-workout.focus-ex-active .pf-tile.done small{color:#b8f5c9!important}
+#view-workout.focus-ex-active .pf-tile.sel{
+  border:2px solid var(--pf-split-color,var(--accent))!important;
+  background:color-mix(in srgb,var(--pf-split-color,var(--accent)) 22%,var(--surface-2))!important;
+  color:var(--text)!important;box-shadow:0 0 0 1px var(--pf-split-color,var(--accent))!important;
+}
+#view-workout.focus-ex-active .pf-tile.done.sel{
+  border-color:var(--pf-split-color,var(--accent))!important;
+  box-shadow:0 0 0 1px var(--pf-split-color,var(--accent))!important;
+}
+</style>
+<script id="pf-v113-fixes">
+(function(){
+  const view=document.getElementById('view-workout');
+  const box=document.getElementById('exercisesContainer');
+  const headerActions=document.querySelector('.header-actions');
+  const soundBtn=document.getElementById('soundBtn');
+  if(!view||!box)return;
+
+  function splitColor(){
+    try{
+      const sp=typeof getActiveSplit==='function'?getActiveSplit():null;
+      const raw=sp&&(sp.color||sp.colorHex||sp.hexColor||sp.themeColor);
+      if(raw){
+        const color=String(raw);
+        if(/^#[0-9a-f]{3,8}$/i.test(color)||/^rgba?\(/i.test(color)||/^hsla?\(/i.test(color))
+          view.style.setProperty('--pf-split-color',color);
+      }
+    }catch(e){}
+  }
+  function relocateBack(){
+    if(!view.classList.contains('focus-ex-active')||!headerActions)return;
+    const back=box.querySelector('.ex-actions button[aria-label="Voltar ao resumo do treino"], .ex-actions button[title="Voltar ao resumo"], .stage-top-bar button');
+    if(back){
+      back.textContent='←';back.setAttribute('aria-label','Voltar ao resumo do treino');
+      back.title='Voltar ao resumo do treino';
+      back.classList.add('pf-header-back');
+      headerActions.insertBefore(back,soundBtn||headerActions.firstChild);
+    }
+  }
+  function paintDone(){
+    box.querySelectorAll('.set-log-row').forEach(row=>{
+      const check=row.querySelector('.row-check-btn');
+      const done=!!(check&&(/concluída/i.test(check.textContent)||check.textContent.trim().startsWith('✓')));
+      row.classList.toggle('pf-done',done);
+    });
+    splitColor();relocateBack();
+  }
+  const mo=new MutationObserver(()=>requestAnimationFrame(paintDone));
+  mo.observe(box,{subtree:true,childList:true,attributes:true,characterData:true});
+  const vo=new MutationObserver(()=>requestAnimationFrame(paintDone));
+  vo.observe(view,{attributes:true,attributeFilter:['class']});
+  paintDone();
+
+  // Libera os contextos de áudio após uma interação real e inicializa as vozes
+  // (navegadores móveis suspendem áudio e speechSynthesis até esse gesto).
+  function unlockAudio(){
+    try{
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(C){
+        if(window.__pfAudioUnlockCtx&&window.__pfAudioUnlockCtx.state!=='closed'){
+          window.__pfAudioUnlockCtx.resume().catch(()=>{});
+        }else{
+          window.__pfAudioUnlockCtx=new C();
+          window.__pfAudioUnlockCtx.resume().catch(()=>{});
+        }
+      }
+      if(window.speechSynthesis){
+        speechSynthesis.getVoices();
+        if(speechSynthesis.paused)speechSynthesis.resume();
+      }
+    }catch(e){}
+  }
+  ['pointerdown','touchstart','click'].forEach(evt=>{
+    document.addEventListener(evt,unlockAudio,{capture:true,passive:true,once:true});
+  });
+  if(soundBtn){
+    soundBtn.addEventListener('click',()=>{
+      unlockAudio();
+      if(window.speechSynthesis){
+        speechSynthesis.cancel();
+        speechSynthesis.getVoices();
+      }
+    });
+  }
+  if(window.speechSynthesis){
+    speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+    speechSynthesis.getVoices();
+  }
+})();
+</script>
+
 </body>
 </html>
