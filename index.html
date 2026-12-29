@@ -11757,38 +11757,44 @@ header .header-actions .pf-header-back{
 }
 header .header-actions .pf-header-back svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<script id="pf-v116-single-summary-back">
+<script id="pf-v118-single-summary-back">
 (function(){
   const view=document.getElementById('view-workout');
   const box=document.getElementById('exercisesContainer');
   const actions=document.querySelector('header .header-actions');
   const sound=document.getElementById('soundBtn');
   if(!view||!box||!actions)return;
-  const selector='.pf-header-back,button[aria-label="Voltar ao resumo do treino"],button[title="Voltar ao resumo"],button[title="Voltar ao resumo do treino"]';
+  const selector='.pf-header-back,button[aria-label="Voltar ao resumo do treino"],button[aria-label="Abrir resumo da ficha"],button[title="Voltar ao resumo"],button[title="Voltar ao resumo do treino"],button[title="Resumo da ficha"]';
   const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 17h7M17 13.5l3.5 3.5-3.5 3.5"/></svg>';
+  let syncing=false;
   function sync(){
-    const active=view.classList.contains('focus-ex-active');
-    const inHeader=Array.from(actions.querySelectorAll(selector));
-    if(!active){inHeader.forEach(b=>b.classList.remove('pf-header-back'));return;}
-    const inBox=Array.from(box.querySelectorAll(selector));
-    let keep=inHeader[0]||inBox[0];
-    if(!keep)return;
-    // Remove clones created by repeated stage/header mutations; retain one live button and its handler.
-    [...inHeader,...inBox].forEach(b=>{if(b!==keep)b.remove();});
-    if(keep.parentElement!==actions)actions.insertBefore(keep,sound||actions.firstChild);
-    keep.classList.add('pf-header-back');
-    keep.innerHTML=icon;
-    keep.setAttribute('aria-label','Abrir resumo da ficha');
-    keep.title='Resumo da ficha';
-    keep.setAttribute('type','button');
-    // O botão é movido entre a área do exercício e o cabeçalho. Garanta
-    // explicitamente a ação depois da movimentação, sem depender do onclick
-    // inline original ou de handlers removidos durante a recriação do conteúdo.
-    keep.onclick=function(ev){
-      if(ev){ev.preventDefault();ev.stopPropagation();}
-      if(typeof window.exitExerciseFocus==='function') window.exitExerciseFocus();
-      return false;
-    };
+    if(syncing)return; syncing=true;
+    try{
+      const active=view.classList.contains('focus-ex-active');
+      const headerBtns=Array.from(actions.querySelectorAll(selector));
+      const boxBtns=Array.from(box.querySelectorAll(selector));
+      if(!active){
+        headerBtns.forEach(b=>b.remove());
+        boxBtns.forEach(b=>{b.classList.remove('pf-header-back');});
+        return;
+      }
+      // Reuse one button from the current exercise view; never retain an old header copy.
+      const keep=headerBtns[0]||boxBtns[0];
+      [...headerBtns,...boxBtns].forEach(b=>{if(b!==keep)b.remove();});
+      if(!keep)return;
+      if(keep.parentElement!==actions)actions.insertBefore(keep,sound||actions.firstChild);
+      keep.classList.add('pf-header-back');
+      keep.innerHTML=icon;
+      keep.setAttribute('aria-label','Abrir resumo da ficha');
+      keep.title='Resumo da ficha';
+      keep.type='button';
+      keep.onclick=function(ev){
+        if(ev){ev.preventDefault();ev.stopPropagation();}
+        if(typeof window.exitExerciseFocus==='function')window.exitExerciseFocus();
+        else { view.classList.remove('focus-ex-active'); }
+        return false;
+      };
+    } finally { syncing=false; }
   }
   let queued=false;
   function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync();});}
