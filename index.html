@@ -7913,7 +7913,7 @@ html body #view-workout .pf-tile.done.sel{
       const colLbl = unit === 'seg' ? '⏱️ Seg' : (unit === 'min' ? '⏱️ Min' : '🔁 Reps');
       container.innerHTML = draftModalSets.map((s, idx) => `
         <div class="modal-set-item">
-          <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);">${idx + 1}ª Série</span><select class="pf-type-sel" onchange="updateDraftSetType(${idx}, this.value)">${Object.entries(SET_TYPES).map(([k,v])=>`<option value="${k}" ${(s.type||'n')===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+          <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);">${idx + 1}ª Série</span><div class="pf-type-select-wrap"><select class="pf-type-sel" data-type="${s.type||'n'}" onchange="updateDraftSetType(${idx}, this.value)">${Object.entries(SET_TYPES).map(([k,v])=>`<option value="${k}" ${(s.type||'n')===k?'selected':''}>${v[0]}</option>`).join('')}</select></div></div>
           <div class="field" style="gap:2px;">
             <label>${colLbl}</label>
             <input type="number" min="0" max="600" placeholder="0" value="${s.reps === '' ? '' : s.reps}" onchange="updateDraftSet(${idx}, 'reps', this.value)" />
@@ -7930,7 +7930,12 @@ html body #view-workout .pf-tile.done.sel{
       `).join('');
     }
 
-    window.updateDraftSetType = function(idx, v){ if (draftModalSets[idx]) draftModalSets[idx].type = v; };
+    window.updateDraftSetType = function(idx, v){
+      if (draftModalSets[idx]) draftModalSets[idx].type = v;
+      const row = document.querySelectorAll('#modalSetList .modal-set-item')[idx];
+      const select = row && row.querySelector('.pf-type-sel');
+      if (select) select.dataset.type = v;
+    };
     window.updateDraftSet = function(idx, field, val) {
       if (!draftModalSets[idx]) return;
       draftModalSets[idx][field] = val === '' ? '' : Math.max(0, parseFloat(val));
@@ -11866,6 +11871,108 @@ header .header-actions .pf-header-back svg{width:21px;height:21px;display:block;
   sync();
 })();
 </script>
+
+
+<style id="pf-v123-series-type-border">
+/* Tipo de série: a cor identifica somente pela borda, sem pintar o fundo */
+html body #view-workout .pf-tile[data-t="w"],
+html body #view-workout .pf-tile[data-t="r"],
+html body #view-workout .pf-tile[data-t="d"],
+html body #view-workout .pf-tile[data-t="f"] {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--tc) !important;
+}
+html body #view-workout .pf-tile[data-t="w"] small,
+html body #view-workout .pf-tile[data-t="r"] small,
+html body #view-workout .pf-tile[data-t="d"] small,
+html body #view-workout .pf-tile[data-t="f"] small {
+  color: var(--text-muted) !important;
+}
+/* A seleção continua destacada; o fundo permanece neutro */
+html body #view-workout.focus-ex-active .pf-tile.sel[data-t="w"],
+html body #view-workout.focus-ex-active .pf-tile.sel[data-t="r"],
+html body #view-workout.focus-ex-active .pf-tile.sel[data-t="d"],
+html body #view-workout.focus-ex-active .pf-tile.sel[data-t="f"] {
+  background: var(--surface-2) !important;
+  border-color: var(--pf-split-color,var(--accent)) !important;
+  box-shadow: 0 0 0 1px var(--pf-split-color,var(--accent)) !important;
+}
+/* Séries concluídas mantêm o indicador verde, sem perder a borda do tipo */
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="w"],
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="r"],
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="d"],
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="f"] {
+  background: rgba(34,197,94,.24) !important;
+  color: #d9ffe4 !important;
+  box-shadow: inset 0 0 0 1px rgba(34,197,94,.5) !important;
+}
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="w"] small,
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="r"] small,
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="d"] small,
+html body #view-workout.focus-ex-active .pf-tile.done[data-t="f"] small {
+  color: #b8f5c9 !important;
+}
+</style>
+
+
+<style id="pf-v124-editor-type-dot">
+/* Editor de exercício: seletor neutro e indicador colorido ao lado do texto */
+#modalSetList .pf-type-select-wrap{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+#modalSetList .pf-type-sel{
+  flex:1 1 auto;
+  min-width:0;
+  background:var(--surface-2,var(--surface))!important;
+  color:var(--text)!important;
+  border:1px solid var(--border)!important;
+}
+#modalSetList .pf-type-dot{
+  display:inline-block;
+  flex:0 0 9px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--text-muted);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12);
+}
+#modalSetList .pf-type-dot[data-type="w"]{background:var(--set-w)}
+#modalSetList .pf-type-dot[data-type="r"]{background:var(--set-r)}
+#modalSetList .pf-type-dot[data-type="d"]{background:var(--set-d)}
+#modalSetList .pf-type-dot[data-type="f"]{background:var(--set-f)}
+#modalSetList .pf-type-dot[data-type="n"]{background:var(--text-muted)}
+</style>
+
+
+<style id="pf-v125-series-type-outline">
+:root {
+  --set-w: #38BDF8; /* Aquecimento: azul-ciano */
+  --set-r: #A78BFA; /* Reconhecimento: violeta */
+  --set-d: #34D399; /* Drop: verde */
+  --set-f: #FB923C; /* Até a falha: laranja */
+}
+/* Editor: fundo neutro e cor somente no contorno do campo */
+#modalSetList .pf-type-select-wrap { display:flex; min-width:0; }
+#modalSetList .pf-type-sel {
+  width:100%;
+  min-width:0;
+  background:var(--surface-2,var(--surface)) !important;
+  color:var(--text) !important;
+  border:2px solid var(--border) !important;
+  border-radius:10px;
+  box-shadow:none !important;
+}
+#modalSetList .pf-type-sel[data-type="w"] { border-color:var(--set-w) !important; }
+#modalSetList .pf-type-sel[data-type="r"] { border-color:var(--set-r) !important; }
+#modalSetList .pf-type-sel[data-type="d"] { border-color:var(--set-d) !important; }
+#modalSetList .pf-type-sel[data-type="f"] { border-color:var(--set-f) !important; }
+#modalSetList .pf-type-sel[data-type="n"] { border-color:var(--border) !important; }
+#modalSetList .pf-type-sel option { background:var(--surface); color:var(--text); }
+</style>
 
 </body>
 </html>
