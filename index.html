@@ -10195,6 +10195,7 @@ renderWorkoutView = (function(orig){return function(){const r=orig.apply(this,ar
 function pfPreview(){const box=document.getElementById('exPreview'),btn=document.getElementById('goToFirstExBtn'),view=document.getElementById('view-workout'),layout=document.getElementById('pfFichaLayout');
   const split=getActiveSplit(),idle=btn&&split&&split.type!=='run'&&(split.exercises||[]).length>0&&!isWorkoutStarted;
   view.classList.toggle('pf-idle',!!idle);
+document.getElementById('resetChecksBtn')?.classList.toggle('has-done',Boolean(split&&(split.exercises||[]).some(e=>(e.setLogs||[]).some(x=>x.done))));
 view.classList.toggle('pf-run',!!split&&split.type==='run');
   if(btn&&layout&&layout.parentElement===view){btn.style.display=idle?'block':'none';if(idle)layout.insertAdjacentElement('afterend',document.getElementById('pfActionRow'));}
   if(!idle){if(box)box.style.display='none';return}
@@ -12117,5 +12118,7 @@ new MutationObserver(tidy).observe(v,{childList:true,subtree:true});
 tidy();
 })();
 </script>
+<style id="pf-reset-done">html body #view-workout #pfActionRow #resetChecksBtn.has-done{background:color-mix(in srgb,var(--text-muted) 38%,var(--surface))!important;border-color:transparent!important;color:var(--text)!important}</style>
+<style id="pf-no-toasts">#toastContainer{display:none!important}</style>
 </body>
 </html>
