@@ -6335,7 +6335,7 @@ html body #view-workout .pf-tile.done.sel{
         if (cur.type === 'work' && cur.rep) {
           roundBadge = `TIRO ${cur.rep}/${cur.totalReps}`;
         } else {
-          roundBadge = meta.label.split(' ')[0];
+          roundBadge = '';
         }
 
         const ratio = cur.duration > 0 ? runState.remainingSec / cur.duration : 0;
@@ -6371,7 +6371,15 @@ html body #view-workout .pf-tile.done.sel{
         `;
       }).join('');
 
-      const prog = getActiveProgram();
+      const fxCur = !runState.isFinished && steps[runState.stepIndex];
+const fxBox = document.getElementById('runningSplitContainer');
+fxBox.classList.toggle('running', Boolean(runState.isRunning));
+fxBox.classList.toggle('last3', Boolean(runState.isRunning && runState.remainingSec <= 3));
+fxBox.dataset.k = fxCur ? fxCur.type : 'end';
+fxBox.style.setProperty('--lvl', `${16 + (100 - fillPct) * 1.68}px`);
+fxBox.style.setProperty('--ang', `${fillPct * 3.6}deg`);
+const segHtml = steps.map((st, i) => `<i style="flex:${st.duration||1};--c:${(RUN_PHASE_META[st.type]||RUN_PHASE_META.warmup).color}" class="${runState.isFinished || i < runState.stepIndex ? 'done' : i === runState.stepIndex ? 'cur' : ''}"></i>`).join('');
+const prog = getActiveProgram();
       const runContainer = document.getElementById('runningSplitContainer');
 
       // Se a tela dessa corrida já estiver montada, atualiza só os valores/altura no lugar
@@ -6384,7 +6392,7 @@ html body #view-workout .pf-tile.done.sel{
 
         const liq = document.getElementById('runTankLiquid');
         if (liq) {
-          liq.style.height = `${fillPct}%`;
+          liq.style.strokeDashoffset = 100 - fillPct;
           liq.style.setProperty('--liq-color', phaseColor);
         }
         setTxt('runPhaseLabel', phaseLabel);
@@ -6400,7 +6408,10 @@ html body #view-workout .pf-tile.done.sel{
           if (startBtn.textContent !== startBtnText) startBtn.textContent = startBtnText;
         }
 
-        const drawer = document.getElementById('runDrawer');
+        const segs = document.getElementById('runSegs');
+if (segs) segs.innerHTML = segHtml;
+runContainer.classList.toggle('finished', Boolean(runState.isFinished));
+const drawer = document.getElementById('runDrawer');
         if (drawer) drawer.classList.toggle('open', Boolean(runState.drawerOpen));
         const drawerArrow = document.getElementById('runDrawerArrow');
         if (drawerArrow) drawerArrow.textContent = runState.drawerOpen ? '▲' : '▼';
@@ -6416,82 +6427,44 @@ html body #view-workout .pf-tile.done.sel{
       }
 
       runContainer.dataset.runSplitId = split.id;
-      runContainer.innerHTML = `
-        <div class="workout-summary-card">
-          <div class="summary-top">
-            <div>
-              <div class="summary-title">
-                <span class="color-dot" style="background:${split.color};"></span>
-                <span>${esc(split.name)}</span>
-                <span class="type-badge">🏃 Corrida</span>
-              </div>
-              <div class="summary-sub">
-                ${stats.sprints} estímulos • Total ${formatTime(stats.total)}${rc.distanceKm ? ` • Alvo ${rc.distanceKm} km` : ''}
-              </div>
-              <div class="day-pills-inline">${daysHtml}</div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span id="runRoundBadge" style="background:var(--surface-2);border:1px solid var(--border);padding:5px 9px;border-radius:9px;font-weight:800;font-size:0.75rem;color:${phaseColor};">
-                ${roundBadge}
-              </span>
-              <button type="button" class="icon-sq" title="Editar Corrida" onclick="openSplitModal('${prog.id}', '${split.id}')">✏️</button>
-            </div>
-          </div>
-
-          ${rc.notes ? `<button type="button" class="ex-note clickable-run-note" onclick="openRunNotes()" style="width:100%;text-align:left;border:1px solid var(--border);border-left:3px solid var(--accent);"><span class="rn-text">📝 ${esc(rc.notes.replace(/\s+/g,' '))}</span><span class="rn-open">Ver ›</span></button>` : ''}
-
-          <div class="run-tank-wrapper" id="runTankWrapper">
-            <div class="run-tank-glass">
-              <div class="run-tank-liquid" id="runTankLiquid" style="height:${fillPct}%;--liq-color:${phaseColor};">
-                <div class="run-wave-layer wave-back" aria-hidden="true"></div>
-                <div class="run-wave-layer wave-front" aria-hidden="true"></div>
-              </div>
-              <div class="run-tank-ticks">
-                <span></span><span></span><span></span>
-              </div>
-              <div class="run-tank-overlay">
-                <div class="run-phase-label" id="runPhaseLabel">${phaseLabel}</div>
-                <div class="run-timer-digits" id="runTimerDigits">${digitsStr}</div>
-                <div class="run-next-phase" id="runNextPhase">${nextStr}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="run-stats-strip">
-            <div class="run-stat-box">
-              <div id="runElapsedVal" style="font-size:0.95rem;font-weight:800;font-variant-numeric:tabular-nums;">${elapsedStr}</div>
-              <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Decorrido</div>
-            </div>
-            <div class="run-stat-box">
-              <div id="runRemVal" style="font-size:0.95rem;font-weight:800;font-variant-numeric:tabular-nums;">${remStr}</div>
-              <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Restante</div>
-            </div>
-            <div class="run-stat-box">
-              <div id="runStepCounterVal" style="font-size:0.95rem;font-weight:800;font-variant-numeric:tabular-nums;">${stepCounterStr}</div>
-              <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Bloco</div>
-            </div>
-          </div>
-
-          <div class="run-controls">
-            <button type="button" class="run-ctrl-btn run-ctrl-sec" onclick="resetRunTimer()">↺ Reset</button>
-            <button type="button" id="runStartPauseBtn" class="run-ctrl-btn run-ctrl-pri" style="background:${phaseColor};" onclick="toggleRunStartPause()">${startBtnText}</button>
-            <button type="button" class="run-ctrl-btn run-ctrl-sec" onclick="skipRunStep()">Pular ⏭</button>
-          </div>
-          
-        </div>
-
-        <div id="runDrawer" class="run-drawer ${runState.drawerOpen ? 'open' : ''}">
-          <button type="button" class="run-drawer-toggle" onclick="toggleRunDrawer()">
-            <span>Ver etapas da corrida (${steps.length} blocos)</span>
-            <span id="runDrawerArrow">${runState.drawerOpen ? '▲' : '▼'}</span>
-          </button>
-          <div id="runDrawerList" class="run-drawer-list">${drawerRows}</div>
-        </div>
-
-        <button type="button" id="runFinishBtn" class="finish-workout-btn" onclick="finishCurrentWorkout()" style="background:${split.color};">
-          ${finishBtnLabel}
-        </button>
-      `;
+      runContainer.classList.toggle('finished', Boolean(runState.isFinished));
+runContainer.innerHTML = `
+<div class="pfr-head">
+<span class="pfr-title">${esc(split.name)}</span>
+${rc.notes ? `<button type="button" class="pfr-round" aria-label="Observações" onclick="openRunNotes()">!</button>` : ''}
+<button type="button" class="pfr-round" aria-label="Editar corrida" onclick="openSplitModal('${prog.id}', '${split.id}')">✏️</button>
+</div>
+<div class="pfr-meta">${stats.sprints} estímulos, ${formatTime(stats.total)} no total${rc.distanceKm ? `, alvo de ${rc.distanceKm} km` : ''}</div>
+<div class="day-pills-inline">${daysHtml}</div>
+<div class="pfr-stage">
+<div class="pfr-dial"><span class="fx-ping"></span><span class="fx-ping"></span>
+<svg viewBox="0 0 200 200" aria-hidden="true"><clipPath id="fxClip"><circle cx="100" cy="100" r="84"/></clipPath>
+<g clip-path="url(#fxClip)"><g transform="rotate(90 100 100)"><g class="fx-lvl"><path class="fx-w w1" d="M-200 0 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V220 H-200Z"/><path class="fx-w w2" d="M-200 0 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V220 H-200Z"/></g><circle class="fx-b" cx="52" cy="192" r="3" style="animation-delay:-0s"/><circle class="fx-b" cx="78" cy="192" r="2" style="animation-delay:-1.4s"/><circle class="fx-b" cx="101" cy="192" r="4" style="animation-delay:-0.6s"/><circle class="fx-b" cx="124" cy="192" r="2" style="animation-delay:-2.1s"/><circle class="fx-b" cx="146" cy="192" r="3" style="animation-delay:-1s"/><circle class="fx-b" cx="90" cy="192" r="1.5" style="animation-delay:-2.6s"/></g></g>
+<circle class="fx-ticks" cx="100" cy="100" r="80"/>
+<circle cx="100" cy="100" r="92"/><circle id="runTankLiquid" class="pfr-arc" cx="100" cy="100" r="92" pathLength="100" style="stroke-dashoffset:${100-fillPct}"/><g class="fx-head"><circle class="fx-halo" cx="192" cy="100" r="9"/><circle cx="192" cy="100" r="4.5" style="fill:#fff;stroke:none"/></g></svg>
+<div class="pfr-center">
+<div class="run-phase-label" id="runPhaseLabel">${phaseLabel}</div>
+<div class="run-timer-digits" id="runTimerDigits">${digitsStr}</div>
+<div id="runRoundBadge" style="color:${phaseColor}">${roundBadge}</div>
+</div></div>
+<div class="run-next-phase" id="runNextPhase">${nextStr}</div>
+</div>
+<div class="pfr-segs" id="runSegs" aria-hidden="true">${segHtml}</div>
+<div class="pfr-stats">
+<div><b id="runElapsedVal">${elapsedStr}</b><small>Decorrido</small></div>
+<div><b id="runRemVal">${remStr}</b><small>Restante</small></div>
+<div><b id="runStepCounterVal">${stepCounterStr}</b><small>Bloco</small></div>
+</div>
+<div id="runDrawer" class="pfr-sheet ${runState.drawerOpen ? 'open' : ''}">
+<button type="button" class="pfr-grab" aria-label="Mostrar etapas da corrida" onclick="toggleRunDrawer()"><i></i></button>
+<div id="runDrawerList" class="run-drawer-list">${drawerRows}</div>
+<button type="button" id="runFinishBtn" class="finish-workout-btn" onclick="finishCurrentWorkout()" style="background:${split.color};">${finishBtnLabel}</button>
+<div class="pfr-actions">
+<button type="button" onclick="resetRunTimer()">↺ Zerar</button>
+<button type="button" id="runStartPauseBtn" onclick="toggleRunStartPause()">${startBtnText}</button>
+<button type="button" onclick="skipRunStep()">Pular ⏭</button>
+</div></div>
+`;
     }
 
     function getWeightSummary(setLogs) {
@@ -10222,6 +10195,7 @@ renderWorkoutView = (function(orig){return function(){const r=orig.apply(this,ar
 function pfPreview(){const box=document.getElementById('exPreview'),btn=document.getElementById('goToFirstExBtn'),view=document.getElementById('view-workout'),layout=document.getElementById('pfFichaLayout');
   const split=getActiveSplit(),idle=btn&&split&&split.type!=='run'&&(split.exercises||[]).length>0&&!isWorkoutStarted;
   view.classList.toggle('pf-idle',!!idle);
+view.classList.toggle('pf-run',!!split&&split.type==='run');
   if(btn&&layout&&layout.parentElement===view){btn.style.display=idle?'block':'none';if(idle)layout.insertAdjacentElement('afterend',document.getElementById('pfActionRow'));}
   if(!idle){if(box)box.style.display='none';return}
   box.style.display='flex';
@@ -11974,5 +11948,174 @@ html body #view-workout.focus-ex-active .pf-tile.done[data-t="f"] small {
 #modalSetList .pf-type-sel option { background:var(--surface); color:var(--text); }
 </style>
 
+<style id="pf-run-redesign">
+main:has(#view-workout.pf-run.active){overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:8px 10px 6px!important}
+#view-workout.pf-run.active{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;overflow:hidden!important}
+#view-workout.pf-run #splitTabsRow{flex:none}
+#view-workout.pf-run #runningSplitContainer{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:10px 12px 104px;gap:6px!important;align-items:stretch}
+.pfr-head{display:flex;align-items:center;gap:8px}
+.pfr-title{flex:1;font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.pfr-round{width:32px;height:32px;flex:none;border-radius:50%;border:0;background:var(--surface-2);color:var(--text);font-weight:800;display:grid;place-items:center}
+.pfr-meta{font-size:.74rem;color:var(--text-muted)}
+.pfr-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pfr-dial{flex:1;min-height:0;width:100%;position:relative;container-type:size}
+.pfr-dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pfr-dial circle{fill:none;stroke:var(--surface-2);stroke-width:8}
+.pfr-dial .pfr-arc{stroke:var(--run-color);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .9s linear}
+.pfr-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pfr-center .run-phase-label{font-size:.72rem;color:var(--text-muted);text-shadow:none}
+.pfr-center .run-timer-digits{font-size:min(17cqw,22cqh,3.6rem);line-height:1.1;color:var(--text);text-shadow:none;font-variant-numeric:tabular-nums}
+#runRoundBadge{font-size:.74rem;font-weight:800}
+.pfr-stage .run-next-phase{font-size:.78rem;color:var(--text-muted);text-shadow:none;margin:0}
+.pfr-segs{display:flex;gap:2px;height:8px;flex:none}
+.pfr-segs i{background:var(--c);opacity:.28;border-radius:3px}
+.pfr-segs i.done{opacity:.75}.pfr-segs i.cur{opacity:1}
+.pfr-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;flex:none;padding:4px 0}
+.pfr-stats b{display:block;font-size:1rem;font-variant-numeric:tabular-nums}
+.pfr-stats small{font-size:.68rem;color:var(--text-muted)}
+.pfr-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:8px;max-height:86%;padding:0 12px 12px;background:var(--surface);border-top:1px solid var(--border);border-radius:24px 24px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.35)}
+.pfr-grab{background:none;border:0;height:28px;flex:none;display:grid;place-items:center}
+.pfr-grab i{width:58px;height:6px;border-radius:9px;background:color-mix(in srgb,var(--text-muted) 65%,transparent)}
+.pfr-sheet .run-drawer-list{display:none!important}
+.pfr-sheet.open .run-drawer-list{display:block!important;overflow-y:auto;min-height:0;max-height:none}
+.pfr-sheet .finish-workout-btn{display:none;margin:0;flex:none}
+.pfr-sheet.open .finish-workout-btn,.finished .pfr-sheet .finish-workout-btn{display:block}
+.pfr-actions{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;flex:none}
+.pfr-actions button{height:48px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-weight:800;font-size:.9rem}
+html body .pfr-actions #runStartPauseBtn{background:var(--accent)!important;border-color:var(--accent);color:#08110e}
+@media(max-height:680px){.pfr-meta,#runningSplitContainer .day-pills-inline{display:none}}
+</style>
+<style id="pf-run-fx">
+#runningSplitContainer{--spd:1}
+#runningSplitContainer[data-k="work"]{--spd:.45}
+#runningSplitContainer[data-k="rest"]{--spd:1.6}
+#runningSplitContainer:not(.running){--spd:2.6}
+.pfr-dial svg{overflow:visible}
+.fx-lvl{transform:translateY(var(--lvl));transition:transform 1s linear}
+.pfr-dial .fx-w{fill:var(--run-color);opacity:.22;animation:fx-wave calc(var(--spd)*3s) linear infinite}
+.pfr-dial .w2{opacity:.16;animation-duration:calc(var(--spd)*5s);animation-direction:reverse}
+.pfr-dial .fx-b{fill:var(--run-color);stroke:none;opacity:0;animation:fx-bub calc(var(--spd)*2.8s) ease-in infinite}
+.pfr-dial .fx-ticks{stroke:var(--run-color);stroke-width:4;stroke-dasharray:1 11.566;opacity:.5;transform-origin:100px 100px;animation:fx-spin calc(var(--spd)*30s) linear infinite}
+.pfr-dial .pfr-arc{filter:drop-shadow(0 0 5px var(--run-color))}
+.fx-head{transform-origin:100px 100px;transform:rotate(var(--ang));transition:transform .9s linear}
+.pfr-dial .fx-halo{fill:var(--run-color);stroke:none;transform-origin:192px 100px;animation:fx-halo calc(var(--spd)*1s) ease-in-out infinite}
+.fx-ping{position:absolute;left:50%;top:50%;height:92%;aspect-ratio:1;border-radius:50%;border:2px solid var(--run-color);transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.running .fx-ping{animation:fx-ping calc(var(--spd)*2.4s) ease-out infinite}
+.running .fx-ping+.fx-ping{animation-delay:calc(var(--spd)*-1.2s)}
+.running .pfr-segs i.cur{animation:fx-blink 1s ease-in-out infinite}
+.last3 .pfr-center .run-timer-digits{animation:fx-beat 1s ease-out infinite}
+@keyframes fx-wave{to{transform:translateX(100px)}}
+@keyframes fx-bub{15%{opacity:.7}100%{transform:translateY(-130px);opacity:0}}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+@keyframes fx-halo{50%{transform:scale(1.7);opacity:.35}}
+@keyframes fx-ping{0%{opacity:.6;transform:translate(-50%,-50%) scale(.95)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.14)}}
+@keyframes fx-blink{50%{opacity:.35}}
+@keyframes fx-beat{0%{transform:scale(1.22);color:var(--run-color)}60%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#runningSplitContainer *{animation:none!important}}
+</style>
+<style id="pf-run-smooth-css">
+.fx-lvl,.fx-head,.pfr-dial .pfr-arc{transition:none!important}
+.pfr-dial .fx-w{animation:none!important}
+.pfr-segs i{opacity:1!important;animation:none!important;background:linear-gradient(90deg,var(--c) var(--f,0%),color-mix(in srgb,var(--c) 25%,transparent) var(--f,0%))}
+</style>
+<script id="pf-run-smooth">
+(()=>{
+const box=document.getElementById('runningSplitContainer');
+if(!box)return;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),ph=0,spd=1,amp=3;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const arc=box.offsetParent&&box.querySelector('.pfr-arc');
+  if(!arc)return;
+  const sp=appState.programs.flatMap(x=>x.splits).find(x=>x.id===box.dataset.runSplitId);
+  const steps=sp?.runConfig?.steps||[],i=runState.stepIndex,cur=steps[i];
+  if(!cur)return;
+  const ms=runState.isFinished?0:runState.isRunning&&runState.stepEndTime?runState.stepEndTime-Date.now():runState.leftMs??runState.remainingSec*1000;
+  const left=Math.max(0,Math.min(1,ms/(cur.duration*1000||1)));
+  arc.style.strokeDashoffset=100-left*100;
+  box.style.setProperty('--ang',left*360+'deg');
+  box.style.setProperty('--lvl',16+(1-left)*168+'px');
+  box.querySelectorAll('.pfr-segs i').forEach((el,n)=>el.style.setProperty('--f',(runState.isFinished||n<i?100:n>i?0:(1-left)*100)+'%'));
+  // velocidade e altura da onda mudam aos poucos, sem saltos
+  const run=runState.isRunning,k=1-Math.exp(-dt*2.5);
+  spd+=((run?(cur.type==='work'?3.2:cur.type==='rest'?1.2:2):.6)-spd)*k;
+  amp+=((run?(cur.type==='work'?7:4.5):2.5)-amp)*k;
+  if(!calm)ph+=dt*spd;
+  box.querySelectorAll('.fx-w').forEach((w,n)=>{
+    let d='';
+    for(let x=0;x<=200;x+=4)d+=(x?'L':'M')+x+' '+(amp*Math.sin(x/(n?21:28)+(n?-ph*.7:ph))).toFixed(2);
+    w.setAttribute('d',d+'V220H0Z');
+  });
+}
+requestAnimationFrame(frame);
+})();
+</script>
+<style id="pf-timer-clean">
+main:has(#view-timer.active){overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:8px 10px 6px!important}
+#view-timer.active{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+html body #tmV{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:22px;overflow:hidden}
+html body #tmV .tm-h{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:0}
+html body #tmV .tm-h h2{margin:0;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+html body #tmV .tm-h h2 i{display:none}
+html body #tmV .tm-add{padding:7px 14px;font-size:.8rem;border-radius:99px;box-shadow:none}
+html body #tmV .tm-list{flex:1 1 0;min-height:0;max-height:none!important;overflow-y:auto;display:block;padding:0 12px}
+html body #tmV .tm-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:none;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none;padding:12px 0;margin:0}
+html body #tmV .tm-play{width:44px;height:44px;min-width:44px;box-shadow:none}
+html body #tmV .tm-info{flex:1;min-width:0}
+html body #tmV .tm-info b{display:block;font-size:.95rem}
+html body #tmV .tm-info small{display:block;font-size:.74rem;color:var(--text-muted)}
+.tm-bar{display:flex;gap:2px;height:5px;margin-top:7px}
+.tm-bar i{border-radius:3px;min-width:1px}
+.tm-more{background:none;border:0;color:var(--text-muted);font-size:1.3rem;width:32px;height:40px}
+html body #tmV .tm-card>.tm-ib{display:none}
+html body #tmV .tm-card.open>.tm-ib{display:grid;place-items:center;order:2;margin-left:auto}
+html body #tmV .tm-card.open>.tm-ib~.tm-ib{margin-left:0}
+html body #tmV .tm-quick{flex:none;background:none;border:0;border-top:1px solid var(--border);border-radius:0;margin:0;padding:10px 12px}
+html body #tmV .tm-quick>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+html body #tmV .tm-quick button{min-width:0;padding:0 4px;height:42px}
+.tm-sounds summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--text-muted);list-style:none}
+.tm-sounds summary::after{content:" ▾"}
+html body #tmV .tm-sounds>div{grid-template-columns:repeat(2,1fr);max-height:32vh;overflow-y:auto}
+html body #tmV .tm-sounds button{font-size:.78rem;height:36px}
+</style>
+<script id="pf-timer-clean-js">
+(()=>{
+const v=document.getElementById('tmV');
+if(!v)return;
+const C={a:'#06b6d4',w:'#3b82f6',s:'#3b82f6',f:'#ef4444',m:'#f59e0b',t:'#84cc16',c:'#10b981',r:'#10b981',ra:'#14b8a6',h:'#f97316',e:'#8b5cf6',d:'#a855f7'};
+function tidy(){
+  let data=[];
+  try{data=JSON.parse(localStorage.getItem('pulsefit_timers_v4'))||[]}catch(e){}
+  v.querySelectorAll('.tm-card:not([data-tidy])').forEach(card=>{
+    card.dataset.tidy=1;
+    const id=(card.querySelector('.tm-play')?.getAttribute('onclick')||'').split("'")[1];
+    const t=data.find(x=>x.id===id),info=card.querySelector('.tm-info');
+    if(!t||!info)return;
+    const st=t.b.flatMap(b=>Array.from({length:b.x},()=>b.st).flat());
+    const small=info.querySelector('small');
+    small.textContent=small.textContent.split(' · ')[0]+' no total, '+st.length+' etapas';
+    const bar=document.createElement('div');bar.className='tm-bar';
+    st.forEach(x=>{const i=document.createElement('i');i.style.flex=x.t+' 1 0';i.style.background=C[x.k]||'var(--accent)';bar.appendChild(i)});
+    info.appendChild(bar);
+    const more=document.createElement('button');more.type='button';more.className='tm-more';more.textContent='⋯';
+    more.setAttribute('aria-label','Duplicar ou excluir');
+    more.onclick=()=>card.classList.toggle('open');
+    info.after(more);
+  });
+  const q=v.querySelectorAll('.tm-quick')[1];
+  if(q&&!q.classList.contains('tm-sounds-box')){
+    q.classList.add('tm-sounds-box');
+    const d=document.createElement('details');d.className='tm-sounds';
+    d.innerHTML='<summary>Ouvir os sons de cada tipo</summary>';
+    d.appendChild(q.querySelector('div'));
+    q.replaceChildren(d);
+  }
+}
+new MutationObserver(tidy).observe(v,{childList:true,subtree:true});
+tidy();
+})();
+</script>
 </body>
 </html>
