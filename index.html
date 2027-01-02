@@ -8971,6 +8971,12 @@ ${promptMeals}`);
       const remCarb = fmt1(tCarb - eatenCarb);
       const remFat  = fmt1(tFat - eatenFat);
 
+      const mk = [[eatenProt * 4, 'var(--protein)'], [eatenCarb * 4, 'var(--carb)'], [eatenFat * 9, 'var(--fat)']];
+      const mkSum = mk.reduce((a, m) => a + m[0], 0);
+      const filled = pct(eatenKcal, tKcal);
+      let at = 0;
+      const ringStops = mkSum > 0 ? mk.map(([v, col]) => { const from = at; at += v / mkSum * filled; return `${col} ${from}% ${at}%`; }).join(',') : `var(--amber) 0% ${filled}%`;
+
       document.getElementById('dietTotalizerCard').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
@@ -8983,7 +8989,7 @@ ${promptMeals}`);
         </div>
 
         <div class="pf-diet-summary">
-          <div class="pf-ring" style="--p:${pct(eatenKcal, tKcal)}" role="img" aria-label="${Math.round(eatenKcal)} de ${Math.round(tKcal)} kcal">
+          <div class="pf-ring" style="background:conic-gradient(${ringStops},var(--surface-2) ${filled}% 100%)" role="img" aria-label="${Math.round(eatenKcal)} de ${Math.round(tKcal)} kcal">
             <div class="pf-ring-in">
               <b>${Math.abs(remKcal)}</b>
               <span>${remKcal >= 0 ? 'kcal restantes' : 'kcal acima'}</span>
@@ -10217,7 +10223,7 @@ window.pfApplySplitColor=function(){const root=document.documentElement;let on=t
   if(!c||!/^#[0-9a-f]{6}$/i.test(c)){root.style.removeProperty('--accent');return}
   const light=root.classList.contains('light-mode')||document.body.classList.contains('light-mode'),L=pfLum(c);
   if(light)c=pfHexMix(c,0,L>.55?.4:.22);else if(L>.62)c=pfHexMix(c,0,.18);else if(L<.25)c=pfHexMix(c,1,.25);
-  root.style.setProperty('--accent',c);const mt=document.querySelector('meta[name=theme-color]');if(mt&&!light)mt.setAttribute('content',c)};
+  root.style.setProperty('--accent',c);document.querySelector('meta[name=theme-color]')?.setAttribute('content','#000000')};
 window.pfSetSplitColor=function(v){try{localStorage.setItem(PF_COLOR_KEY,v?'1':'0')}catch(e){}pfApplySplitColor()};
 renderWorkoutView=(function(o){return function(){const r=o.apply(this,arguments);try{pfApplySplitColor()}catch(e){}return r}})(renderWorkoutView);
 new MutationObserver(()=>pfApplySplitColor()).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
@@ -12231,5 +12237,6 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+<style id="pf-black-top">#tmOv::after{content:"";position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#000;z-index:3}</style>
 </body>
 </html>
