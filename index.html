@@ -10150,9 +10150,13 @@ ${promptMeals}`);
     liq.style.height=stepPct.toFixed(2)+'%';
     let body=ov.querySelector('.pf-ov-body');
     if(!body){body=document.createElement('div');body.className='pf-ov-body';body.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%';ov.appendChild(body)}
-    body.innerHTML=`<div style="width:100%"><div class=t1>${E(Q.title)} · etapa ${Q.i+1}/${Q.steps.length}</div></div>
-    <div class=mid><div class=lb>${E(c[0])}</div><div class=n>${fm(Q.left)}</div>${nx?`<div class=nx>Próximo: ${E(nx[0])} · ${fm(nx[1])}</div>`:'<div class=nx>Última etapa</div>'}${Q.p?'<div class=nx style="font-weight:800">PAUSADO</div>':''}</div>
-    <div style="display:flex;flex-direction:column;align-items:center"><div class=t1>Restante ${fm(Q.total-done)}</div><div class=oc><button onclick="tmPause()" aria-label="Pausar">${Q.p?'▶':'⏸'}</button><button onclick="tmNext()" aria-label="Pular">⏭</button><button onclick="tmStop()" aria-label="Parar">✕</button></div></div>`}
+    const el=Q.total-(Q.total-done);
+    body.innerHTML=`<div class="tmd-head"><div class=t1>${E(Q.title)}</div><div class=lb>${E(c[0])}</div></div>
+    <div class="tmd-slot mid"><div class=n>${fm(Q.left)}</div>${Q.p?'<div class=nx>PAUSADO</div>':''}</div>
+    <div class="tmd-foot"><div class=nx>${nx?`A seguir: ${E(nx[0])} (${fm(nx[1])})`:'Última etapa'}</div>
+    <div class="tmd-segs">${Q.steps.map((x,i)=>`<i data-k="${x[2]}" style="flex:${x[1]||1}"></i>`).join('')}</div>
+    <div class="tmd-stats"><div><b>${fm(el)}</b><small>Decorrido</small></div><div><b>${fm(Q.total-done)}</b><small>Restante</small></div><div><b>${Q.i+1} / ${Q.steps.length}</b><small>Bloco</small></div></div>
+    <div class=oc><button onclick="tmStop()">✕ Parar</button><button class="tmd-main" onclick="tmPause()">${Q.p?'▶ Retomar':'⏸ Pausar'}</button><button onclick="tmNext()">Pular ⏭</button></div></div>`}
   window.tmPause=()=>{if(!Q)return;if(Q.p){Q.end=Date.now()+Q.ms;Q.p=0;}else{Q.ms=Math.max(0,Q.end-Date.now());Q.left=Math.ceil(Q.ms/1e3);Q.p=1;}draw()};
   window.tmNext=()=>next();window.tmStop=()=>stop();
   document.addEventListener('visibilitychange',()=>{if(Q&&!Q.p&&document.visibilityState=='visible')tick()});
@@ -12175,68 +12179,94 @@ requestAnimationFrame(frame);
 (()=>{
 const ov=document.getElementById('tmOv');
 if(!ov)return;
-const C={p:[100,116,139],a:[6,182,212],w:[59,130,246],s:[239,68,68],f:[239,68,68],m:[249,115,22],t:[250,204,21],c:[16,185,129],r:[16,185,129],ra:[20,184,166],h:[249,115,22],e:[139,92,246],d:[168,85,247]};
+const C={p:'#64748b',a:'#06b6d4',w:'#3b82f6',s:'#ef4444',f:'#ef4444',m:'#f97316',t:'#facc15',c:'#10b981',r:'#10b981',ra:'#14b8a6',h:'#f97316',e:'#8b5cf6',d:'#a855f7'};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.createElement('canvas');cv.className='pf-tm-cv';cv.setAttribute('aria-hidden','true');
-const g=cv.getContext('2d');
-const bub=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),r:1.5+Math.random()*5,v:.04+Math.random()*.1}));
-let last=performance.now(),ph=0,lv=0,col=null,step=-1,slosh=0,run=null;
+const g=cv.getContext('2d'),TAU=Math.PI*2;
+const bub=Array.from({length:16},(_,i)=>({x:Math.random()*1.4-.7,y:Math.random(),r:1.5+Math.random()*4,v:.08+Math.random()*.14}));
+let last=performance.now(),ph=0,lv=0,run=null;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const q=window.tmState&&window.tmState();
   if(!q){run=null;return}
-  const cur=q.steps[q.i];if(!cur)return;
-  if(cv.parentNode!==ov){ov.prepend(cv);ov.style.setProperty('background','#080a12','important')}
+  const cur=q.steps[q.i],slot=ov.querySelector('.tmd-slot');
+  if(!cur||!slot)return;
+  if(cv.parentNode!==ov){ov.prepend(cv);ov.style.setProperty('background','#000','important')}
   const W=ov.clientWidth,H=ov.clientHeight,r=Math.min(2,devicePixelRatio||1);
   if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
   g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
-  const to=C[cur[2]]||C.w;
-  if(run!==q){run=q;lv=0;col=to.slice();step=q.i}
-  if(step!==q.i){step=q.i;slosh=1}
-  const ms=q.p?q.ms:q.end-Date.now();
+  const col=C[cur[2]]||C.w,ms=q.p?q.ms:q.end-Date.now();
   const left=Math.max(0,Math.min(1,ms/(cur[1]*1000)));
-  // nível e cor deslizam na troca de etapa
+  if(run!==q){run=q;lv=0}
   lv+=(left-lv)*(calm?1:1-Math.exp(-dt*7));
-  col=col.map((c,i)=>c+(to[i]-c)*(1-Math.exp(-dt*3)));
-  slosh*=Math.exp(-dt*1.6);
-  if(!calm)ph+=dt*(q.p?.5:1.6+slosh*3);
-  const amp=(q.p?6:13)+slosh*26+(!q.p&&ms<3000?7*Math.abs(Math.sin(ms/1000*Math.PI)):0);
-  const top=H-lv*(H+60);
-  const md=cur[2]==='w'?'brisa':null;
-  if(md){pfFx.draw(g,W,H,lv,md,ph);return}
-  const rgb=(k,a)=>`rgba(${col.map(c=>Math.round(k>0?c+(255-c)*k:c*(1+k)))},${a})`;
-  const y=(x,n)=>top+(n-2)*-9+amp*(1-n*.12)*Math.sin(x/(58+n*17)+ph*(n===1?-1.3:1+n*.25)+n*2)+amp*.35*Math.sin(x/27-ph*1.7+n);
-  const path=n=>{g.beginPath();g.moveTo(0,y(0,n));for(let x=4;x<=W+4;x+=4)g.lineTo(x,y(x,n))};
-  [[0,.28,.25],[1,.45,0],[2,1,0]].forEach(([n,a,k])=>{
-    path(n);g.lineTo(W,H);g.lineTo(0,H);g.closePath();
-    const gr=g.createLinearGradient(0,top-20,0,H);
-    gr.addColorStop(0,rgb(k+.12,a));gr.addColorStop(.35,rgb(0,a));gr.addColorStop(1,rgb(-.65,a));
-    g.fillStyle=gr;g.fill();
+  if(!calm)ph+=dt*(q.p?.5:1.8);
+  ov.style.setProperty('--tm',col);
+  // barra: blocos concluídos cheios, o atual preenchendo
+  ov.querySelectorAll('.tmd-segs i').forEach((el,i)=>{
+    el.style.setProperty('--c',C[el.dataset.k]||C.w);
+    el.style.setProperty('--f',(i<q.i?100:i>q.i?0:(1-left)*100)+'%');
   });
-  g.save();path(2);g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.clip();
-  // feixes de luz
-  g.globalCompositeOperation='lighter';
-  for(let i=0;i<4;i++){
-    const x=W*(.1+i*.27)+Math.sin(ph*.4+i*2)*30;
-    const gr=g.createLinearGradient(0,top,0,top+H*.6);
-    gr.addColorStop(0,'rgba(255,255,255,.11)');gr.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=gr;g.beginPath();g.moveTo(x,top-30);g.lineTo(x+26+i*6,top-30);g.lineTo(x-40,top+H*.6);g.lineTo(x-110,top+H*.6);g.fill();
+  const a=slot.getBoundingClientRect(),o=ov.getBoundingClientRect();
+  const cx=a.left-o.left+a.width/2,cy=a.top-o.top+a.height/2,R=Math.max(40,Math.min(a.width,a.height)/2-14),Ri=R*.85;
+  const circle=(rad,style,w)=>{g.beginPath();g.arc(cx,cy,rad,0,TAU);g.strokeStyle=style;g.lineWidth=w;g.stroke()};
+  if(!q.p&&!calm)for(let i=0;i<2;i++){const k=(ph*.25+i*.5)%1;g.globalAlpha=(1-k)*.5;circle(R+k*26,col,2)}
+  g.globalAlpha=1;
+  g.fillStyle='#0e0f16';g.beginPath();g.arc(cx,cy,Ri,0,TAU);g.fill();
+  // líquido (ou brisa, no trabalho) dentro do círculo
+  g.save();g.beginPath();g.arc(cx,cy,Ri,0,TAU);g.clip();
+  const top=cy+Ri-lv*Ri*2,D=Ri*2;
+  if(cur[2]==='w'&&window.pfFx){g.translate(cx-Ri,cy-Ri);pfFx.draw(g,D,D,lv*.92,'brisa',ph)}
+  else if(lv>.002){
+    const amp=(q.p?3:7)*Math.min(1,lv*8);
+    [[.4,-1.2,34],[.85,1.6,44]].forEach(([al,sp,wl],n)=>{
+      g.beginPath();g.moveTo(cx-Ri,cy+Ri);
+      for(let x=cx-Ri;x<=cx+Ri+4;x+=4)g.lineTo(x,top+amp*Math.sin(x/wl+ph*sp+n*2)+amp*.3*Math.sin(x/19-ph*2));
+      g.lineTo(cx+Ri,cy+Ri);g.closePath();
+      g.globalAlpha=al*.75;g.fillStyle=col;g.fill();
+    });
+    const sh=g.createLinearGradient(0,top,0,cy+Ri);
+    sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');
+    g.globalAlpha=1;g.fillStyle=sh;g.fillRect(cx-Ri,top+8,D,D);
+    g.fillStyle='rgba(255,255,255,.3)';
+    bub.forEach(b=>{
+      if(!q.p&&!calm)b.y-=b.v*dt;
+      if(b.y<0)b.y=1;
+      g.beginPath();g.arc(cx+b.x*Ri,top+8+b.y*(cy+Ri-top),b.r,0,TAU);g.fill();
+    });
   }
-  bub.forEach((b,i)=>{
-    if(!q.p&&!calm)b.y-=b.v*dt*(1+slosh*3);
-    if(b.y<0){b.y=1;b.x=Math.random()}
-    const bx=b.x*W+Math.sin(ph+i)*7,by=top+b.y*(H-top);
-    g.fillStyle='rgba(255,255,255,.14)';g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;
-    g.beginPath();g.arc(bx,by,b.r,0,7);g.fill();g.stroke();
-  });
-  g.restore();
-  // crista brilhante
-  path(2);g.strokeStyle=rgb(.6,.95);g.lineWidth=2.5;g.shadowColor=rgb(.3,1);g.shadowBlur=18;g.stroke();g.shadowBlur=0;
+  g.restore();g.globalAlpha=1;
+  // marcações, anel de progresso e ponto luminoso
+  g.save();g.globalAlpha=.5;g.setLineDash([1.5,TAU*(R*.92)/60-1.5]);g.lineDashOffset=-ph*4;circle(R*.92,col,5);g.restore();
+  circle(R,'#1b1d27',11);
+  const end=-Math.PI/2+left*TAU;
+  g.beginPath();g.arc(cx,cy,R,-Math.PI/2,end);g.strokeStyle=col;g.lineCap='round';g.shadowColor=col;g.shadowBlur=16;g.stroke();g.shadowBlur=0;
+  const hx=cx+Math.cos(end)*R,hy=cy+Math.sin(end)*R;
+  g.globalAlpha=.35;g.fillStyle=col;g.beginPath();g.arc(hx,hy,11+4*Math.sin(ph*4),0,TAU);g.fill();
+  g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,5.5,0,TAU);g.fill();
+  const n=slot.querySelector('.n');
+  n.style.fontSize=Math.min(R*.58,84)+'px';
+  n.style.transform=!q.p&&!calm&&ms<3000?`scale(${1+.16*Math.pow((ms/1000)%1,3)})`:'';
 }
 requestAnimationFrame(frame);
 })();
 </script>
+<style id="pf-tm-dial">
+html body #tmOv .pf-ov-body{justify-content:flex-start!important;gap:10px;max-width:520px;margin:0 auto}
+#tmOv .tmd-head .t1{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#9d98bd}
+#tmOv .tmd-head .lb{font-size:1.6rem;color:var(--tm);text-shadow:none;margin-top:4px}
+html body #tmOv .tmd-slot{flex:1;min-height:0;width:100%}
+html body #tmOv .tmd-slot .n{font-weight:900;font-family:inherit}
+.tmd-foot{width:100%;display:flex;flex-direction:column;gap:12px}
+.tmd-segs{display:flex;gap:2px;height:8px}
+.tmd-segs i{min-width:0;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--f,0%),color-mix(in srgb,var(--c) 28%,transparent) var(--f,0%))}
+.tmd-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.tmd-stats b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.tmd-stats small{font-size:.7rem;color:#9d98bd}
+html body #tmOv .tmd-foot .oc{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin:0}
+html body #tmOv .tmd-foot .oc button{width:auto;height:52px;border-radius:14px!important;font-size:.9rem;font-weight:800;background:#0e0f16!important;border:1px solid #23253a;color:#c9c6e0;text-shadow:none}
+html body #tmOv .tmd-foot .oc button.tmd-main{background:var(--tm,#10b981)!important;border-color:transparent;color:#08110e}
+</style>
 <style id="pf-black-top">#tmOv::after{content:"";position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#000;z-index:3}</style>
 </body>
 </html>
